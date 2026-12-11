@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teo's Sites — Chicago</title>
+<meta name="description" content="Englewood Radio, Zaria's booking, Merch With Meaning and more — built in Chicago.">
+<style>
+:root{--bg:#0b0e14;--card:#141a26;--line:#26314a;--txt:#eef2f8;--mut:#9fb0c9;--acc:#ff4f00}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1a3a,transparent),radial-gradient(800px 500px at -10% 10%,#123,transparent),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,58px);margin:0;line-height:1.02;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:10px 0 0;max-width:560px}
+.clock{border:1px solid var(--line);background:rgba(20,26,38,.8);border-radius:14px;padding:10px 14px;text-align:right}
+.clock b{font-size:22px;display:block}.clock small{color:var(--mut)}
+.search{width:100%;margin:24px 0 6px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;outline:none}
+.search:focus{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.05),transparent),var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.card h2{margin:0;font-size:22px}.card p{margin:0;color:var(--mut);flex:1;line-height:1.45}
+.row{display:flex;gap:8px;margin-top:8px}
+a.open,button.copy{border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+a.open{background:var(--acc);color:#fff;flex:1;text-align:center}
+button.copy{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.empty{display:none;color:var(--mut);padding:28px;text-align:center}
+footer{color:var(--mut);margin-top:32px;font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body><div class="wrap">
+<header><div><h1>Teo's <span>Sites</span></h1>
+<p class="sub">Community radio, salon booking, streetwear and more — built on the South Side of Chicago. Tap a card, or copy a link to share it.</p></div>
+<div class="clock"><b id="time">--:--</b><small>Chicago</small></div></header>
+<input class="search" id="q" type="search" placeholder="Search sites…  (try “radio” or “booking”)" aria-label="Search sites">
+<main class="grid" id="grid"></main>
+<div class="empty" id="empty">No sites match that search.</div>
+<footer>Self-hosted projects by Teo · Englewood, Chicago</footer>
+</div>
+<script>
+const SITES=[
+ {name:"Englewood Radio",tag:"Community Radio",desc:"Englewood, Chicago — music, talk, and the people next door, on air.",href:"community-radio.html"},
+ {name:"Book with Zaria's",tag:"Salon Booking",desc:"Pick a service, date and time, and book your appointment in three steps.",href:"zarias-booking.html"},
+ {name:"Zaria's Salon",tag:"Hair Studio",desc:"Services, stylists and everything about the salon in one place.",href:"hairstylist-aio.html"},
+ {name:"Merch With Meaning",tag:"Streetwear",desc:"Streetwear storytelling from Chicago's South Side — educate, elevate, empower.",href:"merch-with-meaning.html"},
+ {name:"Movie Premiere",tag:"Premiere Night",desc:"Premiere details, cast, countdown and tickets for the big night.",href:"movie-premiere.html"},
+ {name:"Links Bio",tag:"Connect",desc:"All the social links in one widescreen page.",href:"links-bio.html"},
+ {name:"Website Showcase",tag:"Portfolio",desc:"A visual showcase of websites, each one linkable.",href:"website-showcase.html"},
+ {name:"Teo Lab",tag:"Playground",desc:"Dashboard, tasks, notes, games and tools — the original lab.",href:"index.html"}
+];
+const grid=document.getElementById('grid'),empty=document.getElementById('empty');
+function render(list){
+ grid.innerHTML=list.map(s=>`<article class="card"><div class="tag">${s.tag}</div><h2>${s.name}</h2><p>${s.desc}</p>
+ <div class="row"><a class="open" href="${s.href}">Open</a><button class="copy" data-href="${s.href}">Copy link</button></div></article>`).join('');
+ empty.style.display=list.length?'none':'block';
+ grid.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{
+   const url=new URL(b.dataset.href,location.href).href;
+   try{await navigator.clipboard.writeText(url);b.textContent='Copied ✓';}
+   catch(e){b.textContent=url;}
+   setTimeout(()=>b.textContent='Copy link',1800);
+ });
+}
+render(SITES);
+document.getElementById('q').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();
+ render(SITES.filter(s=>(s.name+' '+s.tag+' '+s.desc).toLowerCase().includes(q)));
+});
+function tick(){document.getElementById('time').textContent=
+ new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date());}
+tick();setInterval(tick,20000);
+</script></body></html>
