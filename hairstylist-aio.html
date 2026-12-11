@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zaria's — Hairstylist AIO</title>
+<style>
+:root{
+  --bg:#0f0d12; --panel:#1a1620; --card:#221d2b; --card2:#2c2538;
+  --text:#f7f3fa; --muted:#a89bb8; --line:#352e44;
+  --accent:#e26d9c; --accent2:#c084fc; --gold:#f5c86b; --good:#34c98e; --bad:#ff6b6b; --warn:#ffb020;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(800px 420px at 90% -10%, #4a2340 0%, transparent 55%),
+    radial-gradient(700px 420px at -10% 20%, #2a1f4d 0%, transparent 50%),
+    var(--bg);
+  color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:232px;flex:0 0 232px;padding:22px 14px;position:sticky;top:0;height:100vh;
+  border-right:1px solid var(--line);background:#120f16cc;display:flex;flex-direction:column;gap:4px;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 10px 20px}
+.brand .mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand b{font-size:19px;display:block;line-height:1.1}
+.brand span{font-size:12px;color:var(--muted)}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 14px;
+  border-radius:12px;font-weight:700;font-size:15px;color:var(--muted);text-align:left;
+}
+.nav-btn .ic{font-size:20px;width:26px;text-align:center}
+.nav-btn[aria-current="true"]{background:var(--card2);color:var(--text)}
+.nav-btn:hover{color:var(--text)}
+.nav-btn .n{
+  margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:800;
+  min-width:22px;height:22px;border-radius:99px;display:grid;place-items:center;padding:0 6px;
+}
+.sidebar .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px;line-height:1.6}
+.main{flex:1;min-width:0;padding:24px 28px 130px}
+.view{display:none}
+.view.active{display:block}
+h1{margin:0 0 4px;font-size:clamp(24px,3vw,32px)}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.topbar .spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 20px;
+  border-radius:999px;font-weight:800;font-size:15px;border:1px solid var(--line);background:var(--panel);
+}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.btn-good{background:var(--good);border-color:transparent;color:#06281c}
+.btn-ghost{background:transparent}
+.btn-sm{min-height:40px;padding:8px 14px;font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:1100px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stat .lbl{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.stat .val{font-size:32px;font-weight:900;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.stat .delta{font-size:13px;color:var(--muted)}
+.stat .delta b{color:var(--good)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.panel h2{margin:0 0 4px;font-size:19px}
+.panel .hint{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5}
+.panel h3{margin:0 0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+tbody tr:hover{background:#ffffff08}
+.tag{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--text);white-space:nowrap;
+}
+.tag.good{background:#0d3b2c;color:#5eeab3}
+.tag.warn{background:#3d2c05;color:#ffd166}
+.tag.bad{background:#3d1111;color:#ff9a9a}
+.tag.accent{background:#3b1a33;color:#ff9ec6}
+.tag.info{background:#1b2a4a;color:#9cc2ff}
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:0 0 42px;
+}
+.person{display:flex;align-items:center;gap:12px}
+.person b{display:block}
+.person span{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{
+  min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);min-width:180px;flex:1;
+}
+.chip{
+  min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--bg);font-size:14px;font-weight:700;
+}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* calendar */
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.cal-head span{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{
+  min-height:96px;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:left;
+  background:var(--bg);display:flex;flex-direction:column;gap:4px;
+}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day .dnum{font-weight:800;font-size:14px}
+.day .appt{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .appt.done{background:#334155}
+.day .appt.cancel{background:#5b1a1a;text-decoration:line-through}
+.day.other{opacity:.35}
+@media(max-width:700px){.day{min-height:64px}.day .appt{display:none}}
+/* forms */
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){form .row{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+label .req{color:var(--accent)}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{
+  width:100%;min-height:50px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);margin-bottom:14px;
+}
+textarea{min-height:90px;resize:vertical}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;margin:0}
+.checks input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+/* modal */
+.overlay{
+  position:fixed;inset:0;background:#000000b8;z-index:80;display:none;align-items:flex-start;justify-content:center;
+  padding:24px 16px;overflow-y:auto;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;
+  width:min(640px,100%);margin:auto 0;
+}
+.modal h2{margin:0 0 4px}
+.modal .hint{color:var(--muted);font-size:14px;margin:0 0 18px}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:var(--card2);border:1px solid var(--line);padding:13px 24px;border-radius:999px;
+  font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;
+  max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:14px;line-height:1.6}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0}
+.progress{height:8px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.bar-row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+.note{padding:14px 16px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);font-size:13px;line-height:1.6}
+.note b{color:var(--text)}
+.bottomnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;
+  justify-content:space-around;gap:4px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  background:#0f0d12ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);
+}
+.bottomnav button{
+  flex:1;min-height:54px;border-radius:12px;font-size:12px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);
+}
+.bottomnav button .ic{font-size:20px}
+.bottomnav button[aria-current="true"]{color:var(--text);background:var(--card2)}
+@media(max-width:860px){
+  .sidebar{display:none}
+  .bottomnav{display:flex}
+  .main{padding:16px 16px 130px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Main">
+    <div class="brand"><span class="mark">✂️</span><span><b>Zaria's</b><span>Hairstylist AIO</span></span></div>
+    <button class="nav-btn" data-view="dashboard" aria-current="true"><span class="ic">🏠</span>Dashboard</button>
+    <button class="nav-btn" data-view="clients"><span class="ic">👥</span>Clients</button>
+    <button class="nav-btn" data-view="bookings"><span class="ic">📅</span>Bookings <span class="n" id="navTodayCount">0</span></button>
+    <button class="nav-btn" data-view="services"><span class="ic">💇</span>Services &amp; Prices</button>
+    <button class="nav-btn" data-view="payments"><span class="ic">💳</span>Payments <span class="n" id="navDueCount">0</span></button>
+    <button class="nav-btn" data-view="settings"><span class="ic">⚙️</span>Settings</button>
+    <div class="foot" id="sidebarFoot">Demo data is on this device only.<br>Nothing is sent anywhere.</div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar">
+        <div><h1 id="dashTitle">Good morning</h1><p class="sub" id="dashDate">Today's chair, at a glance.</p></div>
+        <div class="spacer"></div>
+        <button class="btn" id="quickBookBtn">＋ New Booking</button>
+        <button class="btn btn-primary" id="quickClientBtn">＋ New Client</button>
+      </div>
+      <div class="grid4" id="statGrid"></div>
+      <div class="two">
+        <div class="panel">
+          <h2>Today's appointments</h2>
+          <p class="hint" id="todayHint"></p>
+          <div id="todayList"></div>
+        </div>
+        <div class="panel">
+          <h2>Revenue — last 7 days</h2>
+          <p class="hint">Completed bookings, by day. Includes tips.</p>
+          <div id="revBars"></div>
+          <h3 style="margin-top:20px">Needs attention</h3>
+          <div id="attentionList"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Upcoming — next 7 days</h2>
+        <p class="hint">Everything on the books after today.</p>
+        <div id="upcomingList"></div>
+      </div>
+    </section>
+
+    <!-- ============ CLIENTS ============ -->
+    <section class="view" id="view-clients">
+      <div class="topbar">
+        <div><h1>Clients</h1><p class="sub">Onboarding, hair history, notes, and visit records.</p></div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="addClientBtn">＋ Onboard New Client</button>
+      </div>
+      <div class="toolbar">
+        <input id="clientSearch" type="text" placeholder="Search name, phone, or email…" aria-label="Search clients">
+        <select id="clientFilter" aria-label="Filter clients">
+          <option value="all">All clients</option>
+          <option value="vip">VIP only</option>
+          <option value="new">New this month</option>
+          <option value="allergy">Has allergy note</option>
+        </select>
+      </div>
+      <div class="panel" style="padding:0;overflow-x:auto">
+        <table>
+          <thead><tr><th>Client</th><th>Contact</th><th>Hair</th><th>Visits</th><th>Lifetime</th><th></th></tr></thead>
+          <tbody id="clientTable"></tbody>
+        </table>
+        <div class="empty" id="clientEmpty" hidden>No clients match. Onboard your first client above.</div>
+      </div>
+    </section>
+
+    <!-- ============ BOOKINGS ============ -->
+    <section class="view" id="view-bookings">
+      <div class="topbar">
+        <div><h1>Bookings</h1><p class="sub">Calendar, slots, and status — tap a day to book it.</p></div>
+        <div class="spacer"></div>
+        <button class="btn" id="prevMonthBtn">‹ Prev</button>
+        <button class="btn" id="todayMonthBtn">Today</button>
+        <button class="btn" id="nextMonthBtn">Next ›</button>
+        <button class="btn btn-primary" id="addBookingBtn">＋ New Booking</button>
+      </div>
+      <div class="panel">
+        <h2 id="calTitle">November 2026</h2>
+        <p class="hint">Tap a day to see or book appointments. Times are the salon's working hours.</p>
+        <div class="cal-head"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="panel">
+        <h2 id="dayTitle">Appointments</h2>
+        <p class="hint" id="dayHint"></p>
+        <div id="dayList"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="view" id="view-services">
+      <div class="topbar">
+        <div><h1>Services &amp; Prices</h1><p class="sub">The menu clients book from — price, time, and deposit.</p></div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="addServiceBtn">＋ Add Service</button>
+      </div>
+      <div class="panel" style="padding:0;overflow-x:auto">
+        <table>
+          <thead><tr><th>Service</th><th>Category</th><th>Duration</th><th>Price</th><th>Deposit</th><th></th></tr></thead>
+          <tbody id="serviceTable"></tbody>
+        </table>
+      </div>
+      <div class="note"><b>Deposits</b> are due at booking and count toward the total. A booking is "Confirmed" once its deposit is paid; "Pending" means the deposit is still owed.</div>
+    </section>
+
+    <!-- ============ PAYMENTS ============ -->
+    <section class="view" id="view-payments">
+      <div class="topbar">
+        <div><h1>Payments</h1><p class="sub">Invoices, deposits, tips, and what's still owed.</p></div>
+        <div class="spacer"></div>
+        <button class="btn btn-good" id="recordPaymentBtn">＋ Record Payment</button>
+      </div>
+      <div class="grid4" id="payStats"></div>
+      <div class="panel" style="padding:0;overflow-x:auto">
+        <table>
+          <thead><tr><th>Invoice</th><th>Client</th><th>Service</th><th>Date</th><th>Total</th><th>Paid</th><th>Status</th><th></th></tr></thead>
+          <tbody id="invoiceTable"></tbody>
+        </table>
+        <div class="empty" id="invoiceEmpty" hidden>No invoices yet — complete a booking to create one.</div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="view-settings">
+      <div class="topbar"><div><h1>Settings</h1><p class="sub">Salon details, hours, and your data.</p></div></div>
+      <div class="two">
+        <div class="panel">
+          <h2>Salon profile</h2>
+          <p class="hint">Shows on invoices and booking confirmations.</p>
+          <form id="salonForm">
+            <label>Salon / stylist name</label>
+            <input type="text" id="setName" value="Zaria's">
+            <div class="row">
+              <div><label>Phone</label><input type="tel" id="setPhone" placeholder="(312) 555-0148"></div>
+              <div><label>Email</label><input type="email" id="setEmail" placeholder="hello@stylesuite.example"></div>
+            </div>
+            <label>Address</label>
+            <input type="text" id="setAddress" placeholder="Englewood, Chicago">
+            <div class="row">
+              <div><label>Open</label><input type="time" id="setOpen" value="09:00"></div>
+              <div><label>Close</label><input type="time" id="setClose" value="18:00"></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Save salon settings</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Your data</h2>
+          <p class="hint">Everything lives in this browser (localStorage). Export before switching devices.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="exportBtn">⬇ Export data (JSON)</button>
+            <button class="btn" id="importBtn">⬆ Import data</button>
+            <input type="file" id="importFile" accept="application/json" hidden>
+          </div>
+          <div style="height:14px"></div>
+          <button class="btn" id="demoBtn" style="border-color:var(--warn);color:var(--warn)">↺ Reload demo data</button>
+          <button class="btn" id="wipeBtn" style="border-color:var(--bad);color:var(--bad)">🗑 Clear all data</button>
+          <div style="height:14px"></div>
+          <div class="note"><b>Demo only — no real payments.</b> "Record payment" logs a payment against an invoice. Connect a real processor (Stripe, Square) before taking real card payments.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottomnav" aria-label="Main">
+  <button data-view="dashboard" aria-current="true"><span class="ic">🏠</span>Home</button>
+  <button data-view="clients"><span class="ic">👥</span>Clients</button>
+  <button data-view="bookings"><span class="ic">📅</span>Book</button>
+  <button data-view="services"><span class="ic">💇</span>Services</button>
+  <button data-view="payments"><span class="ic">💳</span>Payments</button>
+</nav>
+
+<!-- Client modal -->
+<div class="overlay" id="clientModal" role="dialog" aria-modal="true" aria-labelledby="clientModalTitle">
+  <div class="modal">
+    <h2 id="clientModalTitle">Onboard a new client</h2>
+    <p class="hint">Intake in one pass — contact, hair, allergies, consent. You can edit it later.</p>
+    <form id="clientForm">
+      <input type="hidden" id="cId">
+      <div class="row">
+        <div><label>Full name <span class="req">*</span></label><input type="text" id="cName" required placeholder="e.g. Maya Johnson"></div>
+        <div><label>Phone <span class="req">*</span></label><input type="tel" id="cPhone" required placeholder="(312) 555-0100"></div>
+      </div>
+      <div class="row">
+        <div><label>Email</label><input type="email" id="cEmail" placeholder="maya@example.com"></div>
+        <div><label>Date of birth</label><input type="date" id="cDob"></div>
+      </div>
+      <div class="row">
+        <div><label>Hair type</label>
+          <select id="cHairType"><option>Straight</option><option>Wavy</option><option>Curly</option><option>Coily / Kinky</option><option>Fine</option><option>Thick</option><option>Locs</option></select>
+        </div>
+        <div><label>Current color / treatment</label><input type="text" id="cColor" placeholder="e.g. Box dye black, silk press"></div>
+      </div>
+      <label>Allergies / sensitivities</label>
+      <input type="text" id="cAllergy" placeholder="e.g. PPD allergy — patch test required">
+      <label>Goals &amp; notes</label>
+      <textarea id="cNotes" placeholder="What they want, inspo, past stylist notes…"></textarea>
+      <div class="checks">
+        <label><input type="checkbox" id="cVip"> VIP client</label>
+        <label><input type="checkbox" id="cConsent"> Photo consent (before/after)</label>
+        <label><input type="checkbox" id="cRemind" checked> SMS reminders</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save client</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Booking modal -->
+<div class="overlay" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+  <div class="modal">
+    <h2 id="bookingModalTitle">New booking</h2>
+    <p class="hint">Pick a client and service — price and time fill in automatically.</p>
+    <form id="bookingForm">
+      <input type="hidden" id="bId">
+      <div class="row">
+        <div><label>Client <span class="req">*</span></label><select id="bClient" required></select></div>
+        <div><label>Service <span class="req">*</span></label><select id="bService" required></select></div>
+      </div>
+      <div class="row">
+        <div><label>Date <span class="req">*</span></label><input type="date" id="bDate" required></div>
+        <div><label>Start time <span class="req">*</span></label><input type="time" id="bTime" required value="10:00"></div>
+      </div>
+      <div class="row">
+        <div><label>Stylist</label><input type="text" id="bStylist" placeholder="e.g. You / assistant name"></div>
+        <div><label>Status</label>
+          <select id="bStatus"><option value="pending">Pending deposit</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no-show">No-show</option></select>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;background:var(--bg)">
+        <div class="kv" style="margin:0">
+          <dt>Service price</dt><dd id="bPriceLine">$0</dd>
+          <dt>Deposit due now</dt><dd id="bDepositLine">$0</dd>
+          <dt>Duration</dt><dd id="bDurationLine">—</dd>
+        </div>
+      </div>
+      <label>Notes for this visit</label>
+      <textarea id="bNotes" placeholder="e.g. Bring inspo pics, patch test done Nov 20…"></textarea>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Service modal -->
+<div class="overlay" id="serviceModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="serviceModalTitle">Add service</h2>
+    <p class="hint">One menu item — clients book it by name.</p>
+    <form id="serviceForm">
+      <input type="hidden" id="sId">
+      <label>Service name <span class="req">*</span></label>
+      <input type="text" id="sName" required placeholder="e.g. Silk Press">
+      <div class="row">
+        <div><label>Category</label>
+          <select id="sCat"><option>Cut</option><option>Color</option><option>Style</option><option>Treatment</option><option>Braids</option><option>Extensions</option><option>Other</option></select>
+        </div>
+        <div><label>Duration (minutes)</label><input type="number" id="sDur" min="15" step="15" value="60"></div>
+      </div>
+      <div class="row">
+        <div><label>Price ($) <span class="req">*</span></label><input type="number" id="sPrice" min="0" step="1" value="65" required></div>
+        <div><label>Deposit ($) </label><input type="number" id="sDeposit" min="0" step="1" value="20"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save service</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div class="overlay" id="paymentModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>Record a payment</h2>
+    <p class="hint">Log cash, card, or transfer against an open invoice. Demo only — no real charge.</p>
+    <form id="paymentForm">
+      <label>Invoice <span class="req">*</span></label>
+      <select id="pInvoice" required></select>
+      <div class="row">
+        <div><label>Amount ($) <span class="req">*</span></label><input type="number" id="pAmount" min="1" step="0.01" required></div>
+        <div><label>Method</label>
+          <select id="pMethod"><option>Cash</option><option>Card</option><option>Zelle</option><option>Cash App</option><option>Apple Pay</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Tip ($)</label><input type="number" id="pTip" min="0" step="1" value="0"></div>
+        <div><label>Note</label><input type="text" id="pNote" placeholder="e.g. Deposit for Dec 2"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-good">Record payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Client detail modal -->
+<div class="overlay" id="detailModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="person" style="margin-bottom:10px"><span class="avatar" id="dAvatar">M</span><span><b id="dName" style="font-size:20px">—</b><span id="dContact">—</span></span></div>
+    <div id="dBody"></div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" id="dBookBtn">＋ Book them</button>
+      <button class="btn" id="dEditBtn">Edit client</button>
+      <button class="btn btn-ghost" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const KEY = "stylesuiteAIOv1";
+const money = n => "$" + Number(n||0).toLocaleString("en-US",{minimumFractionDigits:0, maximumFractionDigits:2});
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const fmtDate = s => { if(!s) return "—"; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}); };
+const fmtTime = t => { if(!t) return ""; const [h,m]=t.split(":").map(Number); const ap=h>=12?"PM":"AM"; const hh=h%12||12; return hh+":"+String(m).padStart(2,"0")+" "+ap; };
+const uid = p => p + "-" + Math.random().toString(36).slice(2,8);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function seedData(){
+  const t = todayStr();
+  const d = new Date(); const iso = off => { const x=new Date(d); x.setDate(x.getDate()+off); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
+  return {
+    salon:{name:"Zaria's", phone:"(312) 555-0148", email:"hello@zarias.example", address:"Englewood, Chicago", open:"09:00", close:"18:00"},
+    services:[
+      {id:"svc-cut", name:"Signature Cut", cat:"Cut", dur:60, price:65, deposit:20},
+      {id:"svc-silk", name:"Silk Press", cat:"Style", dur:90, price:85, deposit:25},
+      {id:"svc-color", name:"Full Color", cat:"Color", dur:150, price:140, deposit:40},
+      {id:"svc-braids", name:"Knotless Braids", cat:"Braids", dur:240, price:180, deposit:50},
+      {id:"svc-treat", name:"Deep Conditioning Treatment", cat:"Treatment", dur:45, price:45, deposit:15},
+      {id:"svc-trim", name:"Trim & Shape-Up", cat:"Cut", dur:30, price:35, deposit:10}
+    ],
+    clients:[
+      {id:"cl-maya", name:"Maya Johnson", phone:"(312) 555-0100", email:"maya@example.com", dob:"1994-03-14", hair:"Curly", color:"Box dye black", allergy:"PPD — patch test required", notes:"Wants length, hates layers. Loves silk press.", vip:true, consent:true, remind:true, created:iso(-40)},
+      {id:"cl-dana", name:"Dana Lee", phone:"(312) 555-0111", email:"dana@example.com", dob:"1988-07-02", hair:"Straight", color:"Balayage, last done Oct", allergy:"", notes:"Low maintenance, books every 6 weeks.", vip:false, consent:true, remind:true, created:iso(-21)},
+      {id:"cl-toni", name:"Toni Brooks", phone:"(312) 555-0122", email:"", dob:"", hair:"Coily / Kinky", color:"Natural, no color", allergy:"Sensitive scalp — no sulfates", notes:"Knotless braids, medium length.", vip:false, consent:false, remind:true, created:iso(-9)}
+    ],
+    bookings:[
+      {id:"bk-1", clientId:"cl-maya", serviceId:"svc-silk", date:t, time:"10:00", stylist:"", status:"confirmed", notes:"Patch test done Nov 20."},
+      {id:"bk-2", clientId:"cl-dana", serviceId:"svc-color", date:t, time:"13:00", stylist:"", status:"confirmed", notes:""},
+      {id:"bk-3", clientId:"cl-toni", serviceId:"svc-braids", date:iso(1), time:"09:30", stylist:"", status:"pending", notes:"Deposit still owed."},
+      {id:"bk-4", clientId:"cl-maya", serviceId:"svc-trim", date:iso(3), time:"11:00", stylist:"", status:"confirmed", notes:""},
+      {id:"bk-5", clientId:"cl-dana", serviceId:"svc-cut", date:iso(-2), time:"10:00", stylist:"", status:"completed", notes:""},
+      {id:"bk-6", clientId:"cl-toni", serviceId:"svc-treat", date:iso(-6), time:"12:00", stylist:"", status:"completed", notes:""}
+    ],
+    invoices:[
+      {id:"inv-101", bookingId:"bk-5", total:65, paid:65, tip:10, method:"Card", status:"paid", date:iso(-2)},
+      {id:"inv-102", bookingId:"bk-6", total:45, paid:45, tip:5, method:"Cash", status:"paid", date:iso(-6)},
+      {id:"inv-103", bookingId:"bk-1", total:85, paid:25, tip:0, method:"Card", status:"partial", date:t},
+      {id:"inv-104", bookingId:"bk-2", total:140, paid:40, tip:0, method:"Zelle", status:"partial", date:t}
+    ],
+    payments:[
+      {id:"pay-1", invoiceId:"inv-101", amount:65, tip:10, method:"Card", note:"", date:iso(-2)},
+      {id:"pay-2", invoiceId:"inv-102", amount:45, tip:5, method:"Cash", note:"", date:iso(-6)},
+      {id:"pay-3", invoiceId:"inv-103", amount:25, tip:0, method:"Card", note:"Deposit", date:t},
+      {id:"pay-4", invoiceId:"inv-104", amount:40, tip:0, method:"Zelle", note:"Deposit", date:t}
+    ]
+  };
+}
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY) || "null") || seedData(); } catch(e){ db = seedData(); }
+// Rename the old demo salon name on saved data so it shows Zaria's too.
+if(db.salon && db.salon.name === "StyleSuite Studio"){ db.salon.name = "Zaria's"; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600);
+}
+const clientById = id => db.clients.find(c=>c.id===id);
+const serviceById = id => db.services.find(s=>s.id===id);
+const bookingById = id => db.bookings.find(b=>b.id===id);
+function invoiceForBooking(bid){ return db.invoices.find(i=>i.bookingId===bid); }
+function ensureInvoice(b){
+  let inv = invoiceForBooking(b.id);
+  const svc = serviceById(b.serviceId);
+  if(!inv && svc){
+    inv = {id:"inv-"+Math.floor(100+Math.random()*900), bookingId:b.id, total:svc.price, paid:0, tip:0, method:"", status:"unpaid", date:b.date};
+    db.invoices.push(inv);
+  }
+  return inv;
+}
+function statusTag(st){
+  const map = {confirmed:"good", completed:"info", pending:"warn", cancelled:"bad", "no-show":"bad", paid:"good", partial:"warn", unpaid:"bad"};
+  return '<span class="tag '+(map[st]||"")+'">'+esc(st.replace("-"," "))+'</span>';
+}
+function initials(name){ return name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase(); }
+
+/* ---------- navigation ---------- */
+function showView(name){
+  $$(".view").forEach(v=>v.classList.remove("active"));
+  $("#view-"+name).classList.add("active");
+  $$("[data-view]").forEach(b=>b.setAttribute("aria-current", b.dataset.view===name ? "true" : "false"));
+  if(name==="dashboard") renderDashboard();
+  if(name==="clients") renderClients();
+  if(name==="bookings") renderCalendar();
+  if(name==="services") renderServices();
+  if(name==="payments") renderPayments();
+  window.scrollTo({top:0});
+}
+$$("[data-view]").forEach(b=>b.addEventListener("click", ()=>showView(b.dataset.view)));
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  const now = new Date();
+  const hour = now.getHours();
+  $("#dashTitle").textContent = (hour<12?"Good morning":hour<17?"Good afternoon":"Good evening") + " — " + (db.salon.name||"Studio");
+  $("#dashDate").textContent = now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}) + " · " + db.clients.length + " clients on file";
+  const t = todayStr();
+  const todays = db.bookings.filter(b=>b.date===t && b.status!=="cancelled").sort((a,b)=>a.time.localeCompare(b.time));
+  const upcoming = db.bookings.filter(b=>b.date>t && b.status!=="cancelled").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const thisMonth = db.clients.filter(c=>c.created && c.created.slice(0,7)===t.slice(0,7)).length;
+  const revenue7 = db.payments.filter(p=>p.date>=iso(-6)).reduce((s,p)=>s+(+p.amount||0)+(+p.tip||0),0);
+  const owed = db.invoices.filter(i=>i.status!=="paid").reduce((s,i)=>s+(i.total-i.paid),0);
+  const completed7 = db.bookings.filter(b=>b.status==="completed" && b.date>=iso(-6)).length;
+  $("#statGrid").innerHTML =
+    stat("Today's bookings", todays.length, todays.length? todays[0].time+" first appt" : "No bookings today") +
+    stat("Revenue · 7 days", money(revenue7), completed7+" completed visits") +
+    stat("Outstanding", money(owed), db.invoices.filter(i=>i.status!=="paid").length+" open invoices") +
+    stat("New clients · month", thisMonth, db.clients.length+" total clients");
+  $("#navTodayCount").textContent = todays.length;
+  $("#navDueCount").textContent = db.invoices.filter(i=>i.status!=="paid").length;
+  $("#todayHint").textContent = todays.length ? todays.length+" appointment"+(todays.length>1?"s":"")+" · "+(db.salon.open||"09:00")+"–"+(db.salon.close||"18:00") : "Nothing on the books — enjoy the breather, or book someone in.";
+  $("#todayList").innerHTML = todays.length ? todays.map(b=>apptRow(b)).join("") : '<div class="empty">No appointments today.</div>';
+  // revenue bars last 7 days
+  const days = []; for(let i=6;i>=0;i--){ const d=iso(-i); days.push({d, label:new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short"}), amt:db.payments.filter(p=>p.date===d).reduce((s,p)=>s+(+p.amount||0)+(+p.tip||0),0)}); }
+  const max = Math.max(1, ...days.map(x=>x.amt));
+  $("#revBars").innerHTML = days.map(x=>'<div class="bar-row"><span>'+x.label+' · '+x.d.slice(5)+'</span><span class="progress"><i style="width:'+Math.round(x.amt/max*100)+'%"></i></span><b>'+money(x.amt)+'</b></div>').join("");
+  const attn = [];
+  db.bookings.filter(b=>b.status==="pending").forEach(b=>attn.push("Deposit owed — "+(clientById(b.clientId)||{}).name+" · "+fmtDate(b.date)+" "+fmtTime(b.time)));
+  db.invoices.filter(i=>i.status==="partial").forEach(i=>{ const b=bookingById(i.bookingId); if(b) attn.push("Balance "+money(i.total-i.paid)+" — "+(clientById(b.clientId)||{}).name+" · "+fmtDate(b.date)); });
+  db.clients.filter(c=>c.allergy).forEach(c=>attn.push("Allergy note — "+c.name+": "+c.allergy));
+  $("#attentionList").innerHTML = attn.length ? attn.slice(0,5).map(a=>'<div style="padding:9px 0;border-bottom:1px solid var(--line);font-size:14px">⚠️ '+esc(a)+'</div>').join("") : '<div class="empty">Nothing needs attention.</div>';
+  const next7 = upcoming.filter(b=>b.date<=iso(7));
+  $("#upcomingList").innerHTML = next7.length ? next7.map(b=>apptRow(b)).join("") : '<div class="empty">Nothing booked in the next 7 days.</div>';
+}
+function iso(off){ const d=new Date(); d.setDate(d.getDate()+off); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function stat(lbl, val, delta){ return '<div class="stat"><div class="lbl">'+lbl+'</div><div class="val">'+val+'</div><div class="delta">'+esc(delta)+'</div></div>'; }
+function apptRow(b){
+  const c = clientById(b.clientId) || {name:"Unknown client"};
+  const s = serviceById(b.serviceId) || {name:"Service"};
+  const inv = invoiceForBooking(b.id);
+  return '<div style="display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)">'
+    + '<span class="avatar">'+esc(initials(c.name))+'</span>'
+    + '<span style="flex:1;min-width:0"><b>'+esc(c.name)+'</b><br><span style="color:var(--muted);font-size:13px">'+esc(s.name)+' · '+fmtDate(b.date)+' · '+fmtTime(b.time)+(b.stylist?' · '+esc(b.stylist):'')+'</span></span>'
+    + statusTag(b.status)
+    + (inv && inv.status!=="paid" ? '<span style="color:var(--warn);font-size:13px;font-weight:700;white-space:nowrap">'+money(inv.total-inv.paid)+' due</span>' : '')
+    + '<button class="btn btn-sm" data-complete="'+b.id+'">✓ Done</button>'
+    + '</div>';
+}
+document.addEventListener("click", e=>{
+  const btn = e.target.closest("[data-complete]");
+  if(btn){
+    const b = bookingById(btn.dataset.complete); if(!b) return;
+    b.status = "completed"; ensureInvoice(b); save(); renderDashboard(); renderCalendar(); toast("Marked complete — invoice ready in Payments.");
+  }
+});
+
+/* ---------- clients ---------- */
+function renderClients(){
+  const q = ($("#clientSearch").value||"").toLowerCase();
+  const f = $("#clientFilter").value;
+  const t = todayStr();
+  let list = db.clients.filter(c=>{
+    if(q && !(c.name+" "+c.phone+" "+(c.email||"")).toLowerCase().includes(q)) return false;
+    if(f==="vip" && !c.vip) return false;
+    if(f==="new" && !(c.created && c.created.slice(0,7)===t.slice(0,7))) return false;
+    if(f==="allergy" && !c.allergy) return false;
+    return true;
+  });
+  $("#clientEmpty").hidden = list.length>0;
+  $("#clientTable").innerHTML = list.map(c=>{
+    const visits = db.bookings.filter(b=>b.clientId===c.id && b.status==="completed").length;
+    const lifetime = db.invoices.filter(i=>{ const b=bookingById(i.bookingId); return b && b.clientId===c.id; }).reduce((s,i)=>s+i.paid,0);
+    return '<tr><td><span class="person"><span class="avatar">'+esc(initials(c.name))+'</span><span><b>'+esc(c.name)+(c.vip?' <span class="tag accent">VIP</span>':'')+'</b><span>'+esc(c.hair||"")+(c.color?' · '+esc(c.color):'')+'</span></span></span></td>'
+      + '<td>'+esc(c.phone)+'<br><span style="color:var(--muted);font-size:13px">'+esc(c.email||"—")+'</span></td>'
+      + '<td>'+esc(c.hair||"—")+(c.allergy?'<br><span class="tag warn">⚠ allergy</span>':'')+'</td>'
+      + '<td>'+visits+'</td><td>'+money(lifetime)+'</td>'
+      + '<td style="white-space:nowrap"><button class="btn btn-sm" data-view-client="'+c.id+'">View</button> <button class="btn btn-sm" data-book-client="'+c.id+'">Book</button></td></tr>';
+  }).join("");
+}
+$("#clientSearch").addEventListener("input", renderClients);
+$("#clientFilter").addEventListener("change", renderClients);
+document.addEventListener("click", e=>{
+  const v = e.target.closest("[data-view-client]");
+  if(v){ openDetail(v.dataset.viewClient); return; }
+  const bk = e.target.closest("[data-book-client]");
+  if(bk){ openBooking(null, bk.dataset.bookClient); }
+});
+
+/* client detail */
+let detailClientId = null;
+function openDetail(id){
+  const c = clientById(id); if(!c) return;
+  detailClientId = id;
+  $("#dAvatar").textContent = initials(c.name);
+  $("#dName").textContent = c.name + (c.vip ? " ★ VIP" : "");
+  $("#dContact").textContent = c.phone + (c.email ? " · " + c.email : "");
+  const visits = db.bookings.filter(b=>b.clientId===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const lifetime = db.invoices.filter(i=>{ const b=bookingById(i.bookingId); return b && b.clientId===id; }).reduce((s,i)=>s+i.paid,0);
+  $("#dBody").innerHTML =
+    '<dl class="kv"><dt>Hair type</dt><dd>'+esc(c.hair||"—")+'</dd>'
+    + '<dt>Color / treatment</dt><dd>'+esc(c.color||"—")+'</dd>'
+    + '<dt>Allergies</dt><dd>'+esc(c.allergy||"None noted")+'</dd>'
+    + '<dt>DOB</dt><dd>'+esc(c.dob||"—")+'</dd>'
+    + '<dt>Reminders</dt><dd>'+(c.remind?"SMS on":"Off")+' · Photo consent: '+(c.consent?"Yes":"No")+'</dd>'
+    + '<dt>Lifetime spend</dt><dd>'+money(lifetime)+' · '+visits.filter(v=>v.status==="completed").length+' completed visits</dd></dl>'
+    + '<p style="color:var(--muted);font-size:14px;line-height:1.6">'+esc(c.notes||"No notes yet.")+'</p>'
+    + '<h3 style="margin:14px 0 8px">Visit history</h3>'
+    + (visits.length ? visits.map(v=>{ const s=serviceById(v.serviceId)||{name:"Service"}; return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="flex:1">'+esc(s.name)+' · '+fmtDate(v.date)+' '+fmtTime(v.time)+'</span>'+statusTag(v.status)+'</div>'; }).join("") : '<div class="empty">No visits yet.</div>');
+  openOverlay("#detailModal");
+}
+$("#dEditBtn").addEventListener("click", ()=>{ closeOverlays(); openClientForm(detailClientId); });
+$("#dBookBtn").addEventListener("click", ()=>{ closeOverlays(); openBooking(null, detailClientId); });
+
+/* client form */
+function openClientForm(id){
+  const c = id ? clientById(id) : null;
+  $("#clientModalTitle").textContent = c ? "Edit client" : "Onboard a new client";
+  $("#cId").value = c ? c.id : "";
+  $("#cName").value = c ? c.name : "";
+  $("#cPhone").value = c ? c.phone : "";
+  $("#cEmail").value = c ? c.email : "";
+  $("#cDob").value = c ? c.dob : "";
+  $("#cHairType").value = c ? c.hair : "Curly";
+  $("#cColor").value = c ? c.color : "";
+  $("#cAllergy").value = c ? c.allergy : "";
+  $("#cNotes").value = c ? c.notes : "";
+  $("#cVip").checked = !!(c && c.vip);
+  $("#cConsent").checked = !!(c && c.consent);
+  $("#cRemind").checked = c ? !!c.remind : true;
+  openOverlay("#clientModal");
+  setTimeout(()=>$("#cName").focus(), 50);
+}
+$("#addClientBtn").addEventListener("click", ()=>openClientForm(null));
+$("#quickClientBtn").addEventListener("click", ()=>openClientForm(null));
+$("#clientForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = $("#cId").value;
+  const data = {
+    name:$("#cName").value.trim(), phone:$("#cPhone").value.trim(), email:$("#cEmail").value.trim(),
+    dob:$("#cDob").value, hair:$("#cHairType").value, color:$("#cColor").value.trim(),
+    allergy:$("#cAllergy").value.trim(), notes:$("#cNotes").value.trim(),
+    vip:$("#cVip").checked, consent:$("#cConsent").checked, remind:$("#cRemind").checked
+  };
+  if(!data.name || !data.phone){ toast("Name and phone are required."); return; }
+  if(id){ Object.assign(clientById(id), data); toast("Client updated."); }
+  else { db.clients.push(Object.assign({id:uid("cl"), created:todayStr()}, data)); toast("Client onboarded — welcome, "+data.name.split(" ")[0]+"!"); }
+  save(); closeOverlays(); renderClients(); renderDashboard();
+});
+
+/* ---------- bookings / calendar ---------- */
+let calCursor = new Date(); calCursor.setDate(1);
+let selectedDay = todayStr();
+function renderCalendar(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("#calTitle").textContent = calCursor.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const first = new Date(y, m, 1).getDay();
+  const daysIn = new Date(y, m+1, 0).getDate();
+  const daysPrev = new Date(y, m, 0).getDate();
+  let html = "";
+  for(let i=0;i<first;i++){ const d=daysPrev-first+1+i; html += '<button class="day other" disabled><span class="dnum">'+d+'</span></button>'; }
+  for(let d=1;d<=daysIn;d++){
+    const ds = y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const appts = db.bookings.filter(b=>b.date===ds && b.status!=="cancelled");
+    html += '<button class="day'+(ds===todayStr()?" today":"")+'" data-day="'+ds+'"><span class="dnum">'+d+'</span>'
+      + appts.slice(0,3).map(b=>{ const c=clientById(b.clientId)||{name:"?"}; return '<span class="appt'+(b.status==="completed"?" done":b.status==="cancelled"?" cancel":"")+'">'+fmtTime(b.time)+' '+esc(c.name.split(" ")[0])+'</span>'; }).join("")
+      + (appts.length>3 ? '<span style="font-size:11px;color:var(--muted)">+'+(appts.length-3)+' more</span>' : '')
+      + '</button>';
+  }
+  $("#calGrid").innerHTML = html;
+  $$("#calGrid .day[data-day]").forEach(el=>el.addEventListener("click", ()=>{ selectedDay = el.dataset.day; renderDay(); }));
+  renderDay();
+}
+function renderDay(){
+  $("#dayTitle").textContent = "Appointments — " + fmtDate(selectedDay);
+  const list = db.bookings.filter(b=>b.date===selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
+  $("#dayHint").textContent = list.length ? list.length+" on the books" : "Open day — book someone in.";
+  $("#dayList").innerHTML = list.length ? list.map(b=>{
+    const c = clientById(b.clientId)||{name:"?"};
+    const s = serviceById(b.serviceId)||{name:"Service"};
+    const inv = invoiceForBooking(b.id);
+    return '<div style="display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">'
+      + '<b style="min-width:80px">'+fmtTime(b.time)+'</b>'
+      + '<span style="flex:1;min-width:180px"><b>'+esc(c.name)+'</b> — '+esc(s.name)+' · '+esc(s.dur||"")+' min'+(b.notes?' · <span style="color:var(--muted)">'+esc(b.notes)+'</span>':'')+'</span>'
+      + statusTag(b.status)
+      + (inv? '<span style="font-size:13px;color:var(--muted)">'+money(inv.paid)+' / '+money(inv.total)+'</span>' : '')
+      + '<button class="btn btn-sm" data-edit-booking="'+b.id+'">Edit</button>'
+      + (b.status!=="completed" ? '<button class="btn btn-sm" data-complete="'+b.id+'">✓ Done</button>' : '')
+      + '</div>';
+  }).join("") : '<div class="empty">No appointments this day.</div>';
+}
+$("#prevMonthBtn").addEventListener("click", ()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
+$("#nextMonthBtn").addEventListener("click", ()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); });
+$("#todayMonthBtn").addEventListener("click", ()=>{ calCursor = new Date(); calCursor.setDate(1); selectedDay = todayStr(); renderCalendar(); });
+document.addEventListener("click", e=>{
+  const eb = e.target.closest("[data-edit-booking]");
+  if(eb){ openBooking(eb.dataset.editBooking); }
+});
+
+/* booking form */
+function fillClientSelect(sel, selected){
+  sel.innerHTML = db.clients.map(c=>'<option value="'+c.id+'"'+(c.id===selected?' selected':'')+'>'+esc(c.name)+' — '+esc(c.phone)+'</option>').join("");
+}
+function fillServiceSelect(sel, selected){
+  sel.innerHTML = db.services.map(s=>'<option value="'+s.id+'"'+(s.id===selected?' selected':'')+'>'+esc(s.name)+' — '+money(s.price)+' · '+s.dur+' min</option>').join("");
+}
+function updateBookingSummary(){
+  const s = serviceById($("#bService").value);
+  if(!s){ $("#bPriceLine").textContent="$0"; $("#bDepositLine").textContent="$0"; $("#bDurationLine").textContent="—"; return; }
+  $("#bPriceLine").textContent = money(s.price);
+  $("#bDepositLine").textContent = money(s.deposit) + " (due at booking)";
+  $("#bDurationLine").textContent = s.dur + " minutes";
+}
+function openBooking(id, clientId){
+  const b = id ? bookingById(id) : null;
+  $("#bookingModalTitle").textContent = b ? "Edit booking" : "New booking";
+  $("#bId").value = b ? b.id : "";
+  fillClientSelect($("#bClient"), b ? b.clientId : (clientId || db.clients[0].id));
+  fillServiceSelect($("#bService"), b ? b.serviceId : db.services[0].id);
+  $("#bDate").value = b ? b.date : selectedDay;
+  $("#bTime").value = b ? b.time : "10:00";
+  $("#bStylist").value = b ? (b.stylist||"") : "";
+  $("#bStatus").value = b ? b.status : "pending";
+  $("#bNotes").value = b ? (b.notes||"") : "";
+  updateBookingSummary();
+  openOverlay("#bookingModal");
+}
+$("#bService").addEventListener("change", updateBookingSummary);
+$("#addBookingBtn").addEventListener("click", ()=>openBooking(null));
+$("#quickBookBtn").addEventListener("click", ()=>openBooking(null));
+$("#bookingForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = $("#bId").value;
+  const data = { clientId:$("#bClient").value, serviceId:$("#bService").value, date:$("#bDate").value, time:$("#bTime").value,
+    stylist:$("#bStylist").value.trim(), status:$("#bStatus").value, notes:$("#bNotes").value.trim() };
+  if(!data.clientId || !data.serviceId || !data.date || !data.time){ toast("Client, service, date and time are required."); return; }
+  if(id){
+    Object.assign(bookingById(id), data);
+    const inv = ensureInvoice(bookingById(id));
+    if(inv){ const svc=serviceById(data.serviceId); inv.total=svc.price; if(inv.paid>=inv.total) inv.status="paid"; else if(inv.paid>0) inv.status="partial"; }
+    toast("Booking updated.");
+  } else {
+    const b = Object.assign({id:uid("bk")}, data);
+    db.bookings.push(b);
+    ensureInvoice(b);
+    const c = clientById(data.clientId);
+    toast("Booked — "+(c?c.name.split(" ")[0]:"client")+" · "+fmtDate(data.date)+" "+fmtTime(data.time)+". Deposit: "+money(serviceById(data.serviceId).deposit)+".");
+  }
+  save(); closeOverlays(); renderCalendar(); renderDashboard();
+});
+
+/* ---------- services ---------- */
+function renderServices(){
+  $("#serviceTable").innerHTML = db.services.map(s=>
+    '<tr><td><b>'+esc(s.name)+'</b></td><td><span class="tag info">'+esc(s.cat)+'</span></td><td>'+s.dur+' min</td><td><b>'+money(s.price)+'</b></td><td>'+money(s.deposit)+'</td>'
+    + '<td style="white-space:nowrap"><button class="btn btn-sm" data-edit-service="'+s.id+'">Edit</button> <button class="btn btn-sm" data-del-service="'+s.id+'">Delete</button></td></tr>'
+  ).join("");
+}
+function openServiceForm(id){
+  const s = id ? serviceById(id) : null;
+  $("#serviceModalTitle").textContent = s ? "Edit service" : "Add service";
+  $("#sId").value = s ? s.id : "";
+  $("#sName").value = s ? s.name : "";
+  $("#sCat").value = s ? s.cat : "Cut";
+  $("#sDur").value = s ? s.dur : 60;
+  $("#sPrice").value = s ? s.price : 65;
+  $("#sDeposit").value = s ? s.deposit : 20;
+  openOverlay("#serviceModal");
+}
+$("#addServiceBtn").addEventListener("click", ()=>openServiceForm(null));
+$("#serviceForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = $("#sId").value;
+  const data = { name:$("#sName").value.trim(), cat:$("#sCat").value, dur:+$("#sDur").value, price:+$("#sPrice").value, deposit:+$("#sDeposit").value };
+  if(!data.name){ toast("Service name is required."); return; }
+  if(id) Object.assign(serviceById(id), data); else db.services.push(Object.assign({id:uid("svc")}, data));
+  save(); closeOverlays(); renderServices(); toast("Service saved.");
+});
+document.addEventListener("click", e=>{
+  const es = e.target.closest("[data-edit-service]");
+  if(es){ openServiceForm(es.dataset.editService); return; }
+  const ds = e.target.closest("[data-del-service]");
+  if(ds){
+    if(db.bookings.some(b=>b.serviceId===ds.dataset.delService)){ toast("Can't delete — bookings use this service."); return; }
+    db.services = db.services.filter(s=>s.id!==ds.dataset.delService);
+    save(); renderServices(); toast("Service deleted.");
+  }
+});
+
+/* ---------- payments ---------- */
+function renderPayments(){
+  const paid = db.invoices.filter(i=>i.status==="paid").reduce((s,i)=>s+i.paid,0);
+  const partial = db.invoices.filter(i=>i.status==="partial").reduce((s,i)=>s+i.paid,0);
+  const owed = db.invoices.filter(i=>i.status!=="paid").reduce((s,i)=>s+(i.total-i.paid),0);
+  const tips = db.payments.reduce((s,p)=>s+(+p.tip||0),0);
+  $("#payStats").innerHTML =
+    stat("Collected", money(paid+partial), db.invoices.filter(i=>i.status!=="unpaid").length+" invoices with payments") +
+    stat("Outstanding", money(owed), db.invoices.filter(i=>i.status!=="paid").length+" open invoices") +
+    stat("Tips", money(tips), db.payments.length+" payments logged") +
+    stat("Invoices", db.invoices.length, db.invoices.filter(i=>i.status==="paid").length+" fully paid");
+  const rows = db.invoices.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("#invoiceEmpty").hidden = rows.length>0;
+  $("#invoiceTable").innerHTML = rows.map(inv=>{
+    const b = bookingById(inv.bookingId) || {};
+    const c = clientById(b.clientId) || {name:"?"};
+    const s = serviceById(b.serviceId) || {name:"—"};
+    return '<tr><td><b>'+esc(inv.id.toUpperCase())+'</b></td><td>'+esc(c.name)+'</td><td>'+esc(s.name)+'</td><td>'+fmtDate(inv.date)+'</td>'
+      + '<td>'+money(inv.total)+'</td><td>'+money(inv.paid)+(inv.tip?'<br><span style="color:var(--muted);font-size:12px">+'+money(inv.tip)+' tip</span>':'')+'</td>'
+      + '<td>'+statusTag(inv.status)+'</td>'
+      + '<td>'+(inv.status!=="paid" ? '<button class="btn btn-sm" data-pay-invoice="'+inv.id+'">Record payment</button>' : '<span style="color:var(--muted);font-size:13px">✓</span>')+'</td></tr>';
+  }).join("");
+}
+function openPayment(invoiceId){
+  const open = db.invoices.filter(i=>i.status!=="paid");
+  $("#pInvoice").innerHTML = open.map(i=>{
+    const b = bookingById(i.bookingId)||{};
+    const c = clientById(b.clientId)||{name:"?"};
+    return '<option value="'+i.id+'"'+(i.id===invoiceId?' selected':'')+'>'+esc(i.id.toUpperCase())+' — '+esc(c.name)+' · '+money(i.total-i.paid)+' owed</option>';
+  }).join("") || '<option value="">No open invoices</option>';
+  const sel = $("#pInvoice").value;
+  const inv = db.invoices.find(i=>i.id===sel);
+  $("#pAmount").value = inv ? (inv.total-inv.paid) : "";
+  $("#pTip").value = 0;
+  $("#pNote").value = "";
+  openOverlay("#paymentModal");
+}
+$("#recordPaymentBtn").addEventListener("click", ()=>openPayment());
+$("#pInvoice").addEventListener("change", ()=>{
+  const inv = db.invoices.find(i=>i.id===$("#pInvoice").value);
+  if(inv) $("#pAmount").value = inv.total-inv.paid;
+});
+document.addEventListener("click", e=>{
+  const pi = e.target.closest("[data-pay-invoice]");
+  if(pi) openPayment(pi.dataset.payInvoice);
+});
+$("#paymentForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const inv = db.invoices.find(i=>i.id===$("#pInvoice").value);
+  if(!inv){ toast("No open invoice selected."); return; }
+  const amt = +$("#pAmount").value, tip = +$("#pTip").value || 0;
+  if(!amt || amt<=0){ toast("Enter an amount."); return; }
+  inv.paid = Math.min(inv.total, inv.paid + amt);
+  inv.tip = (inv.tip||0) + tip;
+  inv.method = $("#pMethod").value;
+  inv.status = inv.paid>=inv.total ? "paid" : "partial";
+  db.payments.push({id:uid("pay"), invoiceId:inv.id, amount:amt, tip, method:$("#pMethod").value, note:$("#pNote").value.trim(), date:todayStr()});
+  const b = bookingById(inv.bookingId);
+  if(b && inv.status==="paid" && b.status==="pending") b.status = "confirmed";
+  save(); closeOverlays(); renderPayments(); renderDashboard();
+  toast("Payment recorded — "+money(amt)+(tip?" + "+money(tip)+" tip":"")+". "+(inv.status==="paid"?"Invoice fully paid.":"Balance "+money(inv.total-inv.paid)+" remains."));
+});
+
+/* ---------- settings ---------- */
+function loadSalonForm(){
+  $("#setName").value = db.salon.name||"Zaria's";
+  $("#setPhone").value = db.salon.phone||"";
+  $("#setEmail").value = db.salon.email||"";
+  $("#setAddress").value = db.salon.address||"";
+  $("#setOpen").value = db.salon.open||"09:00";
+  $("#setClose").value = db.salon.close||"18:00";
+}
+$("#salonForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  db.salon = { name:$("#setName").value.trim(), phone:$("#setPhone").value.trim(), email:$("#setEmail").value.trim(),
+    address:$("#setAddress").value.trim(), open:$("#setOpen").value, close:$("#setClose").value };
+  save(); renderDashboard(); toast("Salon settings saved.");
+});
+$("#exportBtn").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "zarias-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast("Backup downloaded.");
+});
+$("#importBtn").addEventListener("click", ()=>$("#importFile").click());
+$("#importFile").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(!data.clients || !data.bookings || !data.services) throw new Error("bad file");
+      db = data; save(); loadSalonForm();
+      renderDashboard(); renderClients(); renderCalendar(); renderServices(); renderPayments();
+      toast("Data imported.");
+    }catch(err){ toast("That file doesn't look like a Zaria's backup."); }
+  };
+  r.readAsText(f); e.target.value = "";
+});
+$("#demoBtn").addEventListener("click", ()=>{
+  if(!confirm("Reload the demo clients, bookings and invoices? Your current data will be replaced.")) return;
+  db = seedData(); save(); loadSalonForm();
+  renderDashboard(); renderClients(); renderCalendar(); renderServices(); renderPayments();
+  toast("Demo data reloaded.");
+});
+$("#wipeBtn").addEventListener("click", ()=>{
+  if(!confirm("Delete ALL clients, bookings, services and payments? This can't be undone.")) return;
+  db = { salon:db.salon, services:[], clients:[], bookings:[], invoices:[], payments:[] };
+  save(); loadSalonForm();
+  renderDashboard(); renderClients(); renderCalendar(); renderServices(); renderPayments();
+  toast("All data cleared.");
+});
+
+/* ---------- overlays ---------- */
+function openOverlay(sel){ $(sel).classList.add("open"); }
+function closeOverlays(){ $$(".overlay").forEach(o=>o.classList.remove("open")); }
+$$("[data-close]").forEach(b=>b.addEventListener("click", closeOverlays));
+$$(".overlay").forEach(o=>o.addEventListener("click", e=>{ if(e.target===o) closeOverlays(); }));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeOverlays(); });
+
+/* ---------- init ---------- */
+loadSalonForm();
+renderDashboard();
+</script>
+</body>
+</html>
