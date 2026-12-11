@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teo Lab — Advanced Web App</title>
+<style>
+:root{--bg:#0f1220;--surface:#171a2e;--surface2:#1f233d;--text:#eef0ff;--muted:#9aa0c3;--accent:#6c7cff;--accent2:#22d3ee;--border:#2a2f4d;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--radius:16px}
+body.light{--bg:#eef1f8;--surface:#ffffff;--surface2:#f1f3fa;--text:#14172e;--muted:#5b607a;--border:#dde1ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--accent)}
+.clock{margin-left:auto;text-align:right;line-height:1.2}.clock b{font-size:18px}.clock small{color:var(--muted);display:block}
+select,input,textarea{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+button.danger{background:var(--bad)}
+button:active{transform:scale(.97)}
+nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;position:sticky;top:64px;z-index:9;background:var(--bg)}
+nav button{white-space:nowrap;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+nav button.active{background:var(--accent);border-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:0 16px 60px}
+.tab{display:none}.tab.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.stat b{font-size:28px;display:block}.stat span{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:14px 0}
+.card h2{margin:0 0 6px}.card p{color:var(--muted);margin:6px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.task{display:flex;gap:10px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.task.done{opacity:.6}.task.done .t{ text-decoration:line-through}
+.task .t{flex:1}.task small{color:var(--muted);display:block}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--accent);color:#fff}
+.pill.high{background:var(--bad)}.pill.low{background:var(--good)}
+canvas{max-width:100%;border:1px solid var(--border);border-radius:12px;background:#fff;touch-action:none}
+#snakeCanvas{background:#0b0f1e}
+.note{border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;background:var(--surface2);cursor:pointer}
+.note small{color:var(--muted)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px}
+.calc button{background:var(--surface2);color:var(--text)}
+.calc button.op{background:var(--accent)}
+#calcDisplay{grid-column:1/-1;font-size:24px;text-align:right;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;min-height:54px;word-break:break-all}
+.timer{font-size:52px;font-weight:900;text-align:center;letter-spacing:-2px}
+.kbd{font-family:monospace;background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:6px}
+footer{color:var(--muted);text-align:center;padding:20px;font-size:13px}
+input[type=color]{padding:2px;width:48px;height:40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TEO<span>LAB</span></div>
+  <div style="color:var(--muted);font-size:13px">A real app — state, storage, canvas, timers &amp; games. No server needed.</div>
+  <div class="clock"><b id="clock">--:--:--</b><small id="dateLine"></small></div>
+  <select id="themeSel" onchange="setTheme(this.value)" title="Theme">
+    <option value="dark">Dark</option><option value="light">Light</option>
+  </select>
+  <input type="color" id="accentPicker" value="#6c7cff" onchange="setAccent(this.value)" title="Accent colour">
+</header>
+
+<nav id="tabs">
+  <button class="active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+  <button onclick="showTab('tasks',this)">✅ Tasks</button>
+  <button onclick="showTab('notes',this)">📝 Notes</button>
+  <button onclick="showTab('draw',this)">🎨 Pixel Draw</button>
+  <button onclick="showTab('games',this)">🎮 Games</button>
+  <button onclick="showTab('tools',this)">🛠️ Tools</button>
+</nav>
+
+<main>
+<!-- DASHBOARD -->
+<section id="tab-dashboard" class="tab active">
+  <div class="grid">
+    <div class="stat"><b id="statTasks">0</b><span>tasks done</span></div>
+    <div class="stat"><b id="statOpen">0</b><span>tasks open</span></div>
+    <div class="stat"><b id="statNotes">0</b><span>notes saved</span></div>
+    <div class="stat"><b id="statBest">0</b><span>Snake high score</span></div>
+  </div>
+  <div class="card"><h2>Your week, at a glance</h2><p>Tasks by priority — this chart is drawn live from your real tasks, on a canvas. Add a task and watch it move.</p><canvas id="chart" width="860" height="220"></canvas></div>
+  <div class="card"><h2>Quick add</h2><div class="row"><input id="quickTask" placeholder="Add a task fast…" style="flex:1;min-width:200px"><button onclick="quickAdd()">Add task</button></div><div class="progress"><i id="taskProgress" style="width:0%"></i></div><p id="progressLabel">No tasks yet.</p></div>
+  <div class="card"><h2>System</h2><p id="sysInfo">Checking…</p><p>Everything on this page is saved in your browser with <span class="kbd">localStorage</span> — refresh the page and your tasks, notes and high score are still here. Serve it from Termux with <span class="kbd">python -m http.server 8000</span> and open <span class="kbd">http://localhost:8000</span>.</p></div>
+</section>
+
+<!-- TASKS -->
+<section id="tab-tasks" class="tab">
+  <div class="card"><h2>Tasks</h2><p>Priority, due date, search, filter and persistence. This is how real apps manage state.</p>
+    <div class="row"><input id="taskTitle" placeholder="What needs doing?" style="flex:1;min-width:180px"><select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select><input id="taskDue" type="date"><button onclick="addTask()">Add</button></div>
+    <div class="row" style="margin-top:10px"><input id="taskSearch" placeholder="Search tasks…" oninput="renderTasks()"><button class="ghost" onclick="setFilter('all',this)">All</button><button class="ghost" onclick="setFilter('active',this)">Active</button><button class="ghost" onclick="setFilter('done',this)">Done</button><button class="ghost" onclick="sortTasks()">Sort by due date</button></div>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section id="tab-notes" class="tab">
+  <div class="card"><h2>Notes</h2><p>Write, save, search and edit. Click a note to load it back into the editor.</p>
+    <input id="noteTitle" placeholder="Note title" style="width:100%;margin-bottom:8px"><textarea id="noteBody" rows="5" placeholder="Write something…" style="width:100%"></textarea>
+    <div class="row"><button onclick="saveNote()">Save note</button><button class="ghost" onclick="clearNoteEditor()">New note</button><input id="noteSearch" placeholder="Search notes…" oninput="renderNotes()" style="flex:1"></div>
+    <div id="noteList"></div>
+  </div>
+</section>
+
+<!-- DRAW -->
+<section id="tab-draw" class="tab">
+  <div class="card"><h2>Pixel art — 16 × 16</h2><p>Draw on the canvas. Drag to paint, pick a colour, then download your art as a PNG.</p>
+    <canvas id="pixelCanvas" width="320" height="320"></canvas>
+    <div class="row" style="margin-top:10px"><input type="color" id="brushColor" value="#111111"><button class="ghost" onclick="setBrush('#ffffff')">Eraser</button><button class="ghost" onclick="fillCanvas()">Fill</button><button class="ghost" onclick="clearPixel()">Clear</button><button onclick="downloadPixel()">Download PNG</button></div>
+    <p>Tip: this is the same idea as a sprite editor in a game — a grid of pixels, stored as an array.</p>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="tab-games" class="tab">
+  <div class="card"><h2>Snake</h2><p>Arrow keys or the buttons below. Eat the dot, don't hit the wall or yourself. High score is saved.</p>
+    <canvas id="snakeCanvas" width="300" height="300"></canvas>
+    <div class="row"><button onclick="startSnake()">▶ Start</button><button class="ghost" onclick="pauseSnake()">⏸ Pause</button><b id="snakeScore">Score: 0</b><b id="snakeBest">Best: 0</b></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" onclick="snakeDir(0,-1)">↑</button></div>
+    <div class="row"><button class="ghost" onclick="snakeDir(-1,0)">←</button><button class="ghost" onclick="snakeDir(0,1)">↓</button><button class="ghost" onclick="snakeDir(1,0)">→</button></div>
+  </div>
+  <div class="card"><h2>Reaction test</h2><p>Tap Start, wait for green, then tap as fast as you can.</p><button id="reactionBtn" onclick="reactionClick()">Start test</button><p id="reactionResult">Your best time will show here.</p></div>
+</section>
+
+<!-- TOOLS -->
+<section id="tab-tools" class="tab">
+  <div class="card"><h2>Calculator</h2><p>Type an expression — it only allows numbers and <span class="kbd">+ - * / ( ) %</span>.</p>
+    <div class="calc"><div id="calcDisplay">0</div>
+    <button onclick="calcPress('7')">7</button><button onclick="calcPress('8')">8</button><button onclick="calcPress('9')">9</button><button class="op" onclick="calcPress('/')">÷</button>
+    <button onclick="calcPress('4')">4</button><button onclick="calcPress('5')">5</button><button onclick="calcPress('6')">6</button><button class="op" onclick="calcPress('*')">×</button>
+    <button onclick="calcPress('1')">1</button><button onclick="calcPress('2')">2</button><button onclick="calcPress('3')">3</button><button class="op" onclick="calcPress('-')">−</button>
+    <button onclick="calcPress('0')">0</button><button onclick="calcPress('.')">.</button><button onclick="calcPress('(')">(</button><button class="op" onclick="calcPress('+')">+</button>
+    <button class="ghost" onclick="calcClear()">C</button><button class="ghost" onclick="calcBack()">⌫</button><button class="op" style="grid-column:span 2" onclick="calcEquals()">=</button></div>
+  </div>
+  <div class="card"><h2>Pomodoro timer</h2><p>25 minutes focus, 5 minutes break. It counts down in real time.</p><div class="timer" id="pomoTime">25:00</div><p id="pomoMode" style="text-align:center">Focus mode</p><div class="row" style="justify-content:center"><button onclick="pomoStart()">Start</button><button class="ghost" onclick="pomoPause()">Pause</button><button class="ghost" onclick="pomoReset()">Reset</button><button class="ghost" onclick="pomoSwitch()">Switch to break (5:00)</button></div></div>
+  <div class="card"><h2>Unit converter &amp; password generator</h2>
+    <div class="row"><input id="convVal" type="number" value="10" style="width:100px"><select id="convType"><option value="km-mi">km → miles</option><option value="mi-km">miles → km</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option><option value="kg-lb">kg → lb</option></select><button onclick="convert()">Convert</button><b id="convOut"></b></div>
+    <div class="row" style="margin-top:12px"><label>Password length <input id="pwLen" type="range" min="8" max="32" value="16" oninput="document.getElementById('pwLenLabel').textContent=this.value"> <b id="pwLenLabel">16</b></label><button onclick="genPassword()">Generate password</button><code id="pwOut" style="word-break:break-all"></code></div>
+  </div>
+</section>
+</main>
+<footer>Teo Lab · Built on a Pixel 3 XL running LineageOS · Served from your own phone · 22 Nov 2026</footer>
+
+<script>
+// ---------- State & storage ----------
+const store = {
+  load(){ try{ return JSON.parse(localStorage.getItem('teoLabV1')) || {} }catch(e){ return {} } },
+  save(d){ localStorage.setItem('teoLabV1', JSON.stringify(d)) }
+};
+let state = Object.assign({tasks:[], notes:[], best:0, theme:'dark', accent:'#6c7cff'}, store.load());
+let filter='all', editingNote=null;
+const $=id=>document.getElementById(id);
+function save(){ store.save(state); renderAll(); }
+
+// ---------- Tabs, clock, theme ----------
+function showTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(name==='dashboard') drawChart();
+}
+function tick(){ const n=new Date(); $('clock').textContent=n.toLocaleTimeString(); $('dateLine').textContent=n.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}); }
+setInterval(tick,1000); tick();
+function setTheme(v){ state.theme=v; document.body.classList.toggle('light', v==='light'); save(); }
+function setAccent(v){ state.accent=v; document.documentElement.style.setProperty('--accent', v); save(); }
+document.body.classList.toggle('light', state.theme==='light');
+document.documentElement.style.setProperty('--accent', state.accent);
+$('themeSel').value=state.theme; $('accentPicker').value=state.accent;
+
+// ---------- Tasks ----------
+function addTask(){
+  const t=$('taskTitle').value.trim(); if(!t) return;
+  state.tasks.push({id:Date.now(), title:t, priority:$('taskPriority').value, due:$('taskDue').value||'', done:false, created:Date.now()});
+  $('taskTitle').value=''; save();
+}
+function quickAdd(){ const t=$('quickTask').value.trim(); if(!t) return; state.tasks.push({id:Date.now(), title:t, priority:'Medium', due:'', done:false, created:Date.now()}); $('quickTask').value=''; save(); }
+function setFilter(f,btn){ filter=f; renderTasks(); }
+function sortTasks(){ state.tasks.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')); save(); }
+function renderTasks(){
+  const q=($('taskSearch')?.value||'').toLowerCase();
+  const list=$('taskList'); if(!list) return;
+  const items=state.tasks.filter(t=>(filter==='all'||(filter==='done'?t.done:!t.done)) && t.title.toLowerCase().includes(q));
+  list.innerHTML=items.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div class="t">${t.title}<small>${t.due?'Due '+t.due+' · ':''}${t.priority} priority</small></div><span class="pill ${t.priority==='High'?'high':t.priority==='Low'?'low':''}">${t.priority}</span><button class="danger" onclick="delTask(${t.id})">✕</button></div>`).join('') || '<p style="color:var(--muted)">No tasks match.</p>';
+}
+function toggleTask(id){ const t=state.tasks.find(x=>x.id===id); if(t) t.done=!t.done; save(); }
+function delTask(id){ state.tasks=state.tasks.filter(x=>x.id!==id); save(); }
+
+// ---------- Notes ----------
+function saveNote(){
+  const title=$('noteTitle').value.trim()||'Untitled', body=$('noteBody').value.trim(); if(!body) return;
+  if(editingNote){ const n=state.notes.find(x=>x.id===editingNote); if(n){n.title=title;n.body=body;n.updated=Date.now();} editingNote=null; }
+  else state.notes.unshift({id:Date.now(), title, body, updated:Date.now()});
+  clearNoteEditor(); save();
+}
+function clearNoteEditor(){ $('noteTitle').value=''; $('noteBody').value=''; editingNote=null; }
+function loadNote(id){ const n=state.notes.find(x=>x.id===id); if(!n) return; $('noteTitle').value=n.title; $('noteBody').value=n.body; editingNote=id; window.scrollTo({top:0,behavior:'smooth'}); }
+function delNote(id){ state.notes=state.notes.filter(x=>x.id!==id); save(); }
+function renderNotes(){
+  const q=($('noteSearch')?.value||'').toLowerCase();
+  $('noteList').innerHTML=state.notes.filter(n=>(n.title+n.body).toLowerCase().includes(q)).map(n=>`<div class="note" onclick="loadNote(${n.id})"><b>${n.title}</b><small> · ${new Date(n.updated).toLocaleString()}</small><div>${n.body.slice(0,140)}</div><button class="danger" style="margin-top:8px" onclick="event.stopPropagation();delNote(${n.id})">Delete</button></div>`).join('') || '<p style="color:var(--muted)">No notes yet.</p>';
+}
+
+// ---------- Dashboard / chart ----------
+function renderAll(){ renderTasks(); renderNotes(); drawChart();
+  const done=state.tasks.filter(t=>t.done).length, total=state.tasks.length;
+  $('statTasks').textContent=done; $('statOpen').textContent=total-done; $('statNotes').textContent=state.notes.length; $('statBest').textContent=state.best;
+  $('taskProgress').style.width=total?Math.round(done/total*100)+'%':'0%';
+  $('progressLabel').textContent=total?done+' of '+total+' tasks done':'No tasks yet — add one above.';
+}
+function drawChart(){
+  const c=$('chart'); if(!c||!c.getContext) return; const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const counts={High:0,Medium:0,Low:0}; state.tasks.forEach(t=>counts[t.priority]=(counts[t.priority]||0)+1);
+  const max=Math.max(1,...Object.values(counts)); const labels=Object.keys(counts); const colors=['#ef4444','#6c7cff','#22c55e'];
+  labels.forEach((lab,i)=>{ const h=counts[lab]/max*140; const x=80+i*260; ctx.fillStyle=colors[i]; ctx.fillRect(x,180-h,120,h); ctx.fillStyle=getComputedStyle(document.body).color; ctx.font='16px sans-serif'; ctx.fillText(lab+' ('+counts[lab]+')',x,205); });
+  if(!state.tasks.length){ ctx.fillStyle='#9aa0c3'; ctx.font='16px sans-serif'; ctx.fillText('Add tasks to see this chart fill up.',20,30); }
+}
+
+// ---------- Pixel draw ----------
+const px=$('pixelCanvas'), pctx=px.getContext('2d'); let painting=false;
+const grid=16, cell=20;
+function drawGrid(){ pctx.fillStyle='#fff'; pctx.fillRect(0,0,320,320); pctx.strokeStyle='#ddd'; for(let i=0;i<=grid;i++){ pctx.beginPath(); pctx.moveTo(i*cell,0); pctx.lineTo(i*cell,320); pctx.moveTo(0,i*cell); pctx.lineTo(320,i*cell); pctx.stroke(); } }
+drawGrid();
+function paintAt(e){ const r=px.getBoundingClientRect(); const x=Math.floor((e.clientX-r.left)/r.width*grid), y=Math.floor((e.clientY-r.top)/r.height*grid); pctx.fillStyle=$('brushColor').value; pctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2); }
+px.addEventListener('pointerdown',e=>{painting=true;paintAt(e);});
+px.addEventListener('pointermove',e=>{if(painting)paintAt(e);});
+addEventListener('pointerup',()=>painting=false);
+function setBrush(c){ $('brushColor').value=c; }
+function fillCanvas(){ pctx.fillStyle=$('brushColor').value; pctx.fillRect(0,0,320,320); drawGridOverlay(); }
+function drawGridOverlay(){ pctx.strokeStyle='rgba(0,0,0,.08)'; for(let i=0;i<=grid;i++){ pctx.beginPath(); pctx.moveTo(i*cell,0); pctx.lineTo(i*cell,320); pctx.moveTo(0,i*cell); pctx.lineTo(320,i*cell); pctx.stroke(); } }
+function clearPixel(){ drawGrid(); }
+function downloadPixel(){ const a=document.createElement('a'); a.download='teo-pixel.png'; a.href=px.toDataURL('image/png'); a.click(); }
+
+// ---------- Snake ----------
+const sc=$('snakeCanvas'), sctx=sc.getContext('2d'); let snake, dir, food, snakeTimer=null, score=0;
+function resetSnake(){ snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir={x:1,y:0}; score=0; placeFood(); drawSnake(); $('snakeScore').textContent='Score: 0'; $('snakeBest').textContent='Best: '+state.best; }
+function placeFood(){ food={x:Math.floor(Math.random()*15), y:Math.floor(Math.random()*15)}; }
+function drawSnake(){ sctx.fillStyle='#0b0f1e'; sctx.fillRect(0,0,300,300); sctx.fillStyle='#22c55e'; snake.forEach(s=>sctx.fillRect(s.x*20+1,s.y*20+1,18,18)); sctx.fillStyle='#ef4444'; sctx.fillRect(food.x*20+3,food.y*20+3,14,14); }
+function snakeStep(){ const head={x:snake[0].x+dir.x, y:snake[0].y+dir.y}; if(head.x<0||head.y<0||head.x>=15||head.y>=15||snake.some(s=>s.x===head.x&&s.y===head.y)){ clearInterval(snakeTimer); snakeTimer=null; alert('Game over! Score: '+score); if(score>state.best){state.best=score; save();} return; } snake.unshift(head); if(head.x===food.x&&head.y===food.y){ score++; $('snakeScore').textContent='Score: '+score; placeFood(); } else snake.pop(); drawSnake(); }
+function startSnake(){ resetSnake(); clearInterval(snakeTimer); snakeTimer=setInterval(snakeStep,140); }
+function pauseSnake(){ clearInterval(snakeTimer); snakeTimer=null; }
+function snakeDir(x,y){ if(dir.x===-x&&dir.y===-y) return; dir={x,y}; }
+addEventListener('keydown',e=>{ if(e.key==='ArrowUp')snakeDir(0,-1); if(e.key==='ArrowDown')snakeDir(0,1); if(e.key==='ArrowLeft')snakeDir(-1,0); if(e.key==='ArrowRight')snakeDir(1,0); });
+resetSnake();
+
+// ---------- Reaction test ----------
+let reactState='idle', reactTimeout=null, reactStart=0, reactBest=0;
+function reactionClick(){ const b=$('reactionBtn');
+  if(reactState==='idle'){ reactState='waiting'; b.textContent='Wait for green…'; b.style.background='#f59e0b'; reactTimeout=setTimeout(()=>{ reactState='go'; b.textContent='TAP NOW!'; b.style.background='#22c55e'; reactStart=performance.now(); }, 1200+Math.random()*2000); }
+  else if(reactState==='waiting'){ clearTimeout(reactTimeout); reactState='idle'; b.textContent='Too soon! Start again'; b.style.background='#ef4444'; }
+  else { const ms=Math.round(performance.now()-reactStart); reactBest=reactBest?Math.min(reactBest,ms):ms; $('reactionResult').textContent='That was '+ms+' ms. Best: '+reactBest+' ms.'; reactState='idle'; b.textContent='Start test'; b.style.background=''; }
+}
+
+// ---------- Calculator ----------
+let calcExpr='';
+function calcPress(v){ calcExpr+=v; $('calcDisplay').textContent=calcExpr; }
+function calcClear(){ calcExpr=''; $('calcDisplay').textContent='0'; }
+function calcBack(){ calcExpr=calcExpr.slice(0,-1); $('calcDisplay').textContent=calcExpr||'0'; }
+function calcEquals(){ if(!/^[0-9+\-*/().% ]+$/.test(calcExpr)) return; try{ const r=Function('return ('+calcExpr+')')(); $('calcDisplay').textContent=r; calcExpr=String(r); }catch(e){ $('calcDisplay').textContent='Error'; calcExpr=''; } }
+
+// ---------- Pomodoro ----------
+let pomoSec=25*60, pomoTimer=null, pomoIsBreak=false;
+function pomoRender(){ const m=String(Math.floor(pomoSec/60)).padStart(2,'0'), s=String(pomoSec%60).padStart(2,'0'); $('pomoTime').textContent=m+':'+s; $('pomoMode').textContent=pomoIsBreak?'Break mode':'Focus mode'; }
+function pomoStart(){ if(pomoTimer) return; pomoTimer=setInterval(()=>{ pomoSec--; pomoRender(); if(pomoSec<=0){ clearInterval(pomoTimer); pomoTimer=null; alert(pomoIsBreak?'Break over — back to focus!':'Focus done — take a break!'); } },1000); }
+function pomoPause(){ clearInterval(pomoTimer); pomoTimer=null; }
+function pomoReset(){ pomoPause(); pomoSec=pomoIsBreak?5*60:25*60; pomoRender(); }
+function pomoSwitch(){ pomoIsBreak=!pomoIsBreak; pomoSec=pomoIsBreak?5*60:25*60; pomoRender(); }
+pomoRender();
+
+// ---------- Converter & password ----------
+function convert(){ const v=Number($('convVal').value), t=$('convType').value; let out='';
+  if(t==='km-mi') out=(v*0.621371).toFixed(2)+' miles'; if(t==='mi-km') out=(v*1.60934).toFixed(2)+' km';
+  if(t==='c-f') out=(v*9/5+32).toFixed(1)+' °F'; if(t==='f-c') out=((v-32)*5/9).toFixed(1)+' °C'; if(t==='kg-lb') out=(v*2.20462).toFixed(2)+' lb';
+  $('convOut').textContent=out; }
+function genPassword(){ const len=Number($('pwLen').value); const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%'; let p=''; for(let i=0;i<len;i++) p+=chars[Math.floor(Math.random()*chars.length)]; $('pwOut').textContent=p; }
+
+// ---------- System info ----------
+(async()=>{ let info='Online: '+navigator.onLine+' · Screen: '+innerWidth+'×'+innerHeight+' · Language: '+navigator.language;
+  try{ if(navigator.getBattery){ const b=await navigator.getBattery(); info+=' · Battery: '+Math.round(b.level*100)+'%'+(b.charging?' (charging)':''); } }catch(e){}
+  $('sysInfo').textContent=info; })();
+
+renderAll();
+</script>
+</body>
+</html>

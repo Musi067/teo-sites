@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Englewood Radio — Station Site</title>
+<style>
+*{box-sizing:border-box}
+:root{--acc:#e11d48}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f1a;color:#eef0ff;padding:16px}
+main{max-width:980px;margin:0 auto}
+h1{font-size:30px;margin:4px 0}.sub{color:#9aa0c3;margin:0 0 14px}
+.card{background:#151a2e;border:1px solid #2a2f4d;border-radius:16px;padding:16px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:19px}
+label{font-size:13px;color:#9aa0c3;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:#eef0ff;background:#1f233d;border:1px solid #2a2f4d;border-radius:10px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:800;margin:4px 4px 4px 0}
+button.ghost{background:#1f233d;color:#eef0ff;border:1px solid #2a2f4d}
+button.danger{background:#ef4444;color:#fff;padding:6px 10px;font-size:13px}
+button.small{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.live{display:inline-block;background:#ef4444;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
+.badge{display:inline-block;font-size:12px;background:#22c55e;color:#fff;padding:3px 8px;border-radius:99px;margin-left:6px}
+.badge.auto{background:#6366f1}.badge.dj{background:#f59e0b;color:#111}
+.pill{display:inline-block;background:#1f233d;border:1px solid #2a2f4d;border-radius:99px;padding:6px 10px;margin:3px;font-size:13px}
+.item{background:#1f233d;border:1px solid #2a2f4d;border-radius:12px;padding:12px;margin:8px 0}
+.item h3{margin:0 0 4px}.item p{margin:4px 0;color:#cbd5e1}
+small{color:#9aa0c3}
+.now{font-size:22px;font-weight:800}
+canvas{width:100%;height:64px;background:#0b0f1a;border:1px solid #2a2f4d;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #2a2f4d;padding:8px 6px;text-align:left;vertical-align:top}
+tr.today td{background:#1f233d}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{background:#1f233d;color:#eef0ff}
+.tabs button.on{background:var(--acc)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>📻 <span id="stationNameTitle">Englewood Radio</span> <span class="live" id="liveBadge">● LIVE</span></h1>
+<p class="sub" id="stationTagline">Englewood, Chicago — music, talk, and the people next door, on air.</p>
+
+<div class="tabs" id="tabs">
+<button class="on" onclick="showTab('listen')">Listen</button>
+<button onclick="showTab('schedule')">Schedule</button>
+<button onclick="showTab('djs')">DJs</button>
+<button onclick="showTab('requests')">Requests</button>
+<button onclick="showTab('manage')">Manage station</button>
+</div>
+
+<!-- LISTEN -->
+<section id="tab-listen">
+<div class="card">
+<h2>Now playing</h2>
+<p class="now" id="nowTrack">Groove Salad — demo stream</p>
+<p><span id="onAirDj">DJ: AutoDJ</span> <span class="badge auto" id="modeBadge">AUTODJ</span> <span id="elapsed">00:00</span></p>
+<canvas id="viz" width="900" height="64"></canvas>
+<div class="row" style="margin-top:10px;align-items:center">
+<button id="playBtn" onclick="togglePlay()">▶ Play live</button>
+<button class="ghost" onclick="toggleMute()">Mute</button>
+<div><label style="margin:0">Volume</label><input type="range" id="vol" min="0" max="100" value="80" oninput="setVol(this.value)"></div>
+</div>
+<audio id="audio" preload="none"></audio>
+<p><small>Stream: <span id="streamLabel"></span> — change it in Manage station when your AzuraCast stream is ready. The demo stream below is SomaFM Groove Salad, used only until you paste your own URL.</small></p>
+<p><small>Tip: if play fails, the stream may be http-only or blocked — use an https stream URL from AzuraCast.</small></p>
+</div>
+
+<div class="card">
+<h2>Up next</h2>
+<div id="upNext"></div>
+</div>
+
+<div class="card">
+<h2>Announcements</h2>
+<div id="announceList"></div>
+<div class="row"><div><label>New announcement</label><input id="announceText" placeholder="e.g. Saturday Morning Live, 10am"></div></div>
+<button class="ghost" onclick="addAnnounce()">Post announcement</button>
+</div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="tab-schedule" class="hidden">
+<div class="card">
+<h2>Weekly schedule</h2>
+<p><small>Today is highlighted. Shows are matched by day + start time to work out what's on now.</small></p>
+<div id="scheduleList"></div>
+</div>
+<div class="card">
+<h2>Add a show</h2>
+<div class="row">
+<div><label>Day</label><select id="showDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+<div><label>Start</label><input id="showStart" type="time" value="18:00"></div>
+<div><label>End</label><input id="showEnd" type="time" value="19:00"></div>
+</div>
+<label>Show title</label><input id="showTitle" placeholder="e.g. Englewood Afternoon Mix">
+<label>DJ / host</label><input id="showDj" placeholder="e.g. Teo">
+<label>About the show</label><input id="showAbout" placeholder="e.g. Requests, shout-outs and new music">
+<button onclick="addShow()">Add show</button>
+</div>
+</section>
+
+<!-- DJS -->
+<section id="tab-djs" class="hidden">
+<div class="card"><h2>Our DJs &amp; hosts</h2><div id="djList"></div></div>
+<div class="card"><h2>Add a DJ</h2>
+<div class="row"><div><label>Name</label><input id="djName" placeholder="e.g. Teo"></div><div><label>Role</label><input id="djRole" placeholder="e.g. Station manager / weekday DJ"></div></div>
+<label>Show</label><input id="djShow" placeholder="e.g. Englewood Afternoon Mix">
+<label>Bio (one line)</label><input id="djBio" placeholder="e.g. Teacher by day, record collector by night">
+<button onclick="addDj()">Add DJ</button></div>
+</section>
+
+<!-- REQUESTS -->
+<section id="tab-requests" class="hidden">
+<div class="card"><h2>Request a song</h2>
+<p><small>Requests are saved in this browser and sorted by votes. DJs see the top ones first.</small></p>
+<div class="row"><div><label>Song / artist</label><input id="reqSong" placeholder="e.g. Fleetwood Mac — Dreams"></div><div><label>Your name</label><input id="reqName" placeholder="e.g. Ana"></div></div>
+<label>Message / dedication (optional)</label><input id="reqMsg" placeholder="e.g. For everyone in Englewood!">
+<button onclick="addRequest()">Send request</button>
+</div>
+<div class="card"><h2>Request board</h2><div id="reqList"></div></div>
+</section>
+
+<!-- MANAGE -->
+<section id="tab-manage" class="hidden">
+<div class="card"><h2>Station settings</h2>
+<label>Station name</label><input id="setName" value="Englewood Radio">
+<label>Tagline</label><input id="setTagline" value="Englewood, Chicago — music, talk, and the people next door, on air.">
+<label>Stream URL (mp3 / Icecast / AzuraCast)</label><input id="setStream" value="https://ice1.somafm.com/groovesalad-128-mp3">
+<label>Now playing (shown when AutoDJ is on)</label><input id="setNow" value="Groove Salad — demo stream">
+<div class="row"><div><label>Mode</label><select id="setMode"><option value="auto">AutoDJ (playlist)</option><option value="live">Live DJ</option></select></div><div><label>DJ on air now</label><input id="setDj" value="AutoDJ"></div></div>
+<button onclick="saveSettings()">Save settings</button>
+<button class="ghost" onclick="exportData()">Export backup (JSON)</button>
+<button class="ghost" onclick="loadDemo()">Load demo data</button>
+<button class="ghost" onclick="resetAll()">Reset everything</button>
+<p><small>Everything saves in this browser (localStorage, key <code>communityRadioV1</code>). To make it a real public station, paste your AzuraCast stream URL above — see the server guide.</small></p>
+</div>
+<div class="card"><h2>How to go live (quick checklist)</h2>
+<ol><li>Start AzuraCast (see server guide) and create your station.</li><li>Upload music / make a playlist, turn on AutoDJ.</li><li>Copy the station's stream URL (usually <code>https://your-server/radio/8000/radio.mp3</code>) into Settings above.</li><li>For a live DJ: in AzuraCast, create a DJ account, then connect with BUTT or Mixxx using the DJ's server / port / password.</li><li>Test with the player here, then share this page link.</li></ol></div>
+</section>
+</main>
+
+<script>
+const KEY='communityRadioV1';
+let S=null;
+function demo(){return {name:'Englewood Radio',tagline:'Englewood, Chicago — music, talk, and the people next door, on air.',stream:'https://ice1.somafm.com/groovesalad-128-mp3',now:'Groove Salad — demo stream',mode:'auto',dj:'AutoDJ',shows:[
+{day:'Monday',start:'16:00',end:'17:00',title:'Englewood Afternoon Mix',dj:'Teo',about:'Requests, shout-outs and new music from across Englewood.'},
+{day:'Monday',start:'18:00',end:'19:00',title:'Neighbourhood News',dj:'Ana',about:'Local news, events and interviews.'},
+{day:'Wednesday',start:'18:00',end:'20:00',title:'Community Vinyl Night',dj:'Carlos',about:'Records from the neighbourhood collection.'},
+{day:'Thursday',start:'18:00',end:'19:00',title:'Englewood Voices',dj:'Ana',about:'Neighbours, local groups and community stories, on air.'},
+{day:'Saturday',start:'10:00',end:'12:00',title:'Saturday Morning Live',dj:'Teo',about:'Live from the community — music, call-ins and shout-outs.'}],djs:[
+{name:'Teo',role:'Station manager',show:'Englewood Afternoon Mix',bio:'Teacher by day, record collector by night.'},
+{name:'Ana',role:'News host',show:'Neighbourhood News',bio:'Knows everyone and everything happening locally.'},
+{name:'Carlos',role:'Weekend DJ',show:'Community Vinyl Night',bio:'Vinyl only, no skips.'}],requests:[
+{song:'Fleetwood Mac — Dreams',name:'Ana',msg:'For everyone listening in Englewood!',votes:5,played:false},
+{song:'Daft Punk — One More Time',name:'Ben',msg:'',votes:3,played:false}],announce:['Englewood Radio is for the wider Englewood community — music, talk and neighbours on air.','Saturday Morning Live, Saturdays 10am — come and say hello on air.','New: request a song and vote for other people’s requests.']}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');S=s||demo();}catch(e){S=demo();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id)}
+function showTab(t){['listen','schedule','djs','requests','manage'].forEach(x=>{$('tab-'+x).classList.toggle('hidden',x!==t);});document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',['listen','schedule','djs','requests','manage'][i]===t));}
+let playing=false,elapsed=0,timer=null,audioCtx=null,analyser=null,raf=null;
+function togglePlay(){const a=$('audio');if(!playing){a.src=S.stream;a.volume=($('vol').value/100);a.play().then(()=>{playing=true;$('playBtn').textContent='⏸ Pause';startViz();timer=setInterval(()=>{elapsed++;$('elapsed').textContent=fmt(elapsed);},1000);}).catch(e=>{alert('Could not play that stream. Check the stream URL in Manage station — it needs to be https and reachable.');});}else{a.pause();playing=false;$('playBtn').textContent='▶ Play live';clearInterval(timer);cancelAnimationFrame(raf);}}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function setVol(v){$('audio').volume=v/100}
+function toggleMute(){const a=$('audio');a.muted=!a.muted}
+function startViz(){try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaElementSource($('audio'));analyser=audioCtx.createAnalyser();analyser.fftSize=64;src.connect(analyser);analyser.connect(audioCtx.destination);}audioCtx.resume();const c=$('viz').getContext('2d');const data=new Uint8Array(analyser.frequencyBinCount);const draw=()=>{analyser.getByteFrequencyData(data);c.clearRect(0,0,900,64);for(let i=0;i<data.length;i++){const h=data[i]/255*60;c.fillStyle='#e11d48';c.fillRect(i*14,64-h,10,h);}raf=requestAnimationFrame(draw);};draw();}catch(e){/* visualiser is best-effort; audio still plays */}}
+function render(){
+$('stationNameTitle').textContent=S.name;$('stationTagline').textContent=S.tagline;$('streamLabel').textContent=S.stream;$('nowTrack').textContent=S.now;$('onAirDj').textContent='DJ: '+S.dj;$('modeBadge').textContent=S.mode==='live'?'LIVE DJ':'AUTODJ';$('modeBadge').className='badge '+(S.mode==='live'?'dj':'auto');
+$('setName').value=S.name;$('setTagline').value=S.tagline;$('setStream').value=S.stream;$('setNow').value=S.now;$('setMode').value=S.mode;$('setDj').value=S.dj;
+// up next: today's shows after now, then tomorrow
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const now=new Date();const today=days[now.getDay()];const hh=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+const todays=S.shows.filter(s=>s.day===today).sort((a,b)=>a.start.localeCompare(b.start));
+const current=todays.find(s=>s.start<=hh&&hh<s.end);
+if(current){$('nowTrack').textContent=current.title+' — '+current.dj;$('onAirDj').textContent='DJ: '+current.dj;}
+$('upNext').innerHTML=todays.filter(s=>s.start>hh).map(s=>`<div class="item"><h3>${s.start} — ${s.title}</h3><p>${s.dj} · ${s.about||''}</p></div>`).join('')||'<p><small>No more shows today — AutoDJ keeps playing.</small></p>';
+// schedule
+const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+$('scheduleList').innerHTML='<table><tr><th>Day</th><th>Time</th><th>Show</th><th>DJ</th><th></th></tr>'+S.shows.slice().sort((a,b)=>order.indexOf(a.day)-order.indexOf(b.day)||a.start.localeCompare(b.start)).map((s,i)=>`<tr class="${s.day===today?'today':''}"><td>${s.day}</td><td>${s.start}–${s.end}</td><td><b>${s.title}</b><br><small>${s.about||''}</small></td><td>${s.dj}</td><td><button class="danger" onclick="delShow(${S.shows.indexOf(s)})">Remove</button></td></tr>`).join('')+'</table>';
+$('djList').innerHTML=S.djs.map((d,i)=>`<div class="item"><h3>${d.name} <span class="badge dj">${d.role||''}</span></h3><p><b>${d.show||''}</b> — ${d.bio||''}</p><button class="danger" onclick="delDj(${i})">Remove</button></div>`).join('')||'<p><small>No DJs yet.</small></p>';
+$('reqList').innerHTML=S.requests.slice().sort((a,b)=>b.votes-a.votes).map((r,i)=>{const idx=S.requests.indexOf(r);return `<div class="item"><h3>${r.song} ${r.played?'<span class="badge">PLAYED</span>':''}</h3><p>from ${r.name} · ${r.votes} votes${r.msg?' · “'+r.msg+'”':''}</p><button class="small" onclick="voteReq(${idx})">▲ Vote</button><button class="small ghost" onclick="playedReq(${idx})">Mark played</button><button class="danger" onclick="delReq(${idx})">Remove</button></div>`}).join('')||'<p><small>No requests yet — be the first.</small></p>';
+$('announceList').innerHTML=S.announce.map((a,i)=>`<div class="item"><p>${a}</p><button class="danger" onclick="delAnnounce(${i})">Remove</button></div>`).join('')||'<p><small>No announcements.</small></p>';
+save();}
+function addShow(){const v={day:$('showDay').value,start:$('showStart').value,end:$('showEnd').value,title:$('showTitle').value.trim(),dj:$('showDj').value.trim(),about:$('showAbout').value.trim()};if(!v.title){alert('Give the show a title.');return}S.shows.push(v);render();}
+function delShow(i){S.shows.splice(i,1);render();}
+function addDj(){const v={name:$('djName').value.trim(),role:$('djRole').value.trim(),show:$('djShow').value.trim(),bio:$('djBio').value.trim()};if(!v.name){alert('Give the DJ a name.');return}S.djs.push(v);render();}
+function delDj(i){S.djs.splice(i,1);render();}
+function addRequest(){const v={song:$('reqSong').value.trim(),name:$('reqName').value.trim()||'Anonymous',msg:$('reqMsg').value.trim(),votes:1,played:false};if(!v.song){alert('What song?');return}S.requests.push(v);render();$('reqSong').value='';$('reqMsg').value='';}
+function voteReq(i){S.requests[i].votes++;render();}
+function playedReq(i){S.requests[i].played=!S.requests[i].played;render();}
+function delReq(i){S.requests.splice(i,1);render();}
+function addAnnounce(){const v=$('announceText').value.trim();if(!v)return;S.announce.unshift(v);$('announceText').value='';render();}
+function delAnnounce(i){S.announce.splice(i,1);render();}
+function saveSettings(){S.name=$('setName').value.trim()||'Englewood Radio';S.tagline=$('setTagline').value;S.stream=$('setStream').value.trim();S.now=$('setNow').value;S.mode=$('setMode').value;S.dj=$('setDj').value.trim()||'AutoDJ';render();alert('Saved. Press Play to test the new stream URL.');}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='community-radio-backup.json';a.click();}
+function loadDemo(){S=demo();render();}
+function resetAll(){if(confirm('Reset everything to the demo station?')){S=demo();render();}}
+load();render();
+</script>
+</body>
+</html>

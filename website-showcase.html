@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Showcase — Portfolio</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1e222c;--text:#f2f3f5;--muted:#9aa3b2;--line:#2a2f3a;--acc:#7c5cff;--acc2:#00d1b2}
+.light{--bg:#f4f5f7;--card:#fff;--card2:#eef0f3;--text:#16181d;--muted:#5b6472;--line:#dfe3e9;--acc:#5b3df5;--acc2:#009e8a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+a{color:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}
+.top{display:flex;gap:14px;align-items:center;padding:14px 0;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:24px}
+.top h1{font-size:20px;margin:0}.top small{color:var(--muted)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:10px;font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.hero{padding:34px 0 8px;display:grid;grid-template-columns:1.6fr .8fr;gap:22px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:38px;line-height:1.05;margin:0 0 10px}.hero p{color:var(--muted);font-size:17px;line-height:1.5}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:110px}
+.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:13px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:18px 0}
+.controls input,.controls select{width:auto;flex:1;min-width:160px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:999px;font-weight:600}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;padding-bottom:26px}
+.grid.list{grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.browser{background:#11141a;border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:6px;align-items:center;color:#aaa;font-size:12px}
+.browser i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:inline-block}.browser i:nth-child(2){background:#febc2e}.browser i:nth-child(3){background:#28c840}
+.browser span{margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview{height:180px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.preview img{width:100%;height:100%;object-fit:cover;display:block}
+.mock{width:78%;background:rgba(255,255,255,.92);border-radius:12px;padding:14px;color:#222;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.mock .bar{height:8px;border-radius:99px;background:#e5e7eb;margin:7px 0}.mock .bar.w60{width:60%}.mock .bar.w80{width:80%}
+.mock .pill{display:inline-block;padding:6px 10px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;margin-top:6px}
+.body{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.body h3{margin:0;font-size:19px}.body p{margin:0;color:var(--muted);line-height:1.5;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:var(--card2);border:1px solid var(--line);padding:4px 8px;border-radius:99px;font-size:12px}
+.meta{color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions a,.actions button{flex:1;text-align:center;text-decoration:none}
+.feat{position:absolute;top:10px;right:10px;background:#ffbf00;color:#111;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:800}
+section{padding:6px 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){form{grid-template-columns:1fr}}
+form .full{grid-column:1/-1}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;padding:18px;z-index:20}
+.modal.open{display:grid}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto}
+.sheet .preview{height:260px}
+.sheet .body{padding:20px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px;border:1px dashed var(--line);border-radius:18px}
+</style></head>
+<body>
+<header><div class="wrap top">
+<div class="logo">🌐</div><div><h1 id="ownerName">Web Studio</h1><small id="ownerTag">Websites I built — click any card to visit it</small></div>
+<div class="sp"></div>
+<button class="btn" id="viewBtn">List view</button>
+<button class="btn" id="themeBtn">🌙 Light</button>
+<button class="btn primary" onclick="document.getElementById('add').scrollIntoView({behavior:'smooth'})">+ Add a site</button>
+</div></header>
+
+<main class="wrap">
+<div class="hero"><div>
+<h2>Every website.<br>One place to show them off.</h2>
+<p id="heroText">A visual portfolio for a web creator. Each card is a real, clickable site — with a preview, what it does, and the tech behind it.</p>
+<div class="stats">
+<div class="stat"><b id="stTotal">0</b><span>websites</span></div>
+<div class="stat"><b id="stFeat">0</b><span>featured</span></div>
+<div class="stat"><b id="stCats">0</b><span>categories</span></div>
+<div class="stat"><b id="stNew">—</b><span>newest</span></div>
+</div></div>
+<div class="panel"><h3 style="margin-top:0">About the creator</h3><p style="color:var(--muted);line-height:1.6" id="aboutText">I design and build websites for businesses, community projects and creators — fast, mobile-friendly, and easy to update.</p>
+<p><b>Contact:</b> <span id="contactText">Add your email or WhatsApp in Manage below</span></p>
+<button class="btn" onclick="editProfile()">Edit name / about / contact</button></div>
+</div>
+
+<div class="controls">
+<input id="q" placeholder="🔍 Search sites, tags, tech…" oninput="render()">
+<select id="sort" onchange="render()"><option value="feat">Sort: Featured first</option><option value="new">Sort: Newest</option><option value="az">Sort: A–Z</option></select>
+<select id="catSel" onchange="setCat(this.value)"><option value="All">All categories</option></select>
+</div>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">No sites match that search. Try another word, or add a new site below.</div>
+
+<section id="add"><div class="panel"><h2 style="margin-top:0">Add / edit a website</h2>
+<form id="siteForm" onsubmit="saveSite(event)">
+<input type="hidden" id="sid">
+<div><label>Site name *</label><input id="fTitle" required placeholder="e.g. Luna Bakery"></div>
+<div><label>Website link *</label><input id="fUrl" required placeholder="https://example.com"></div>
+<div class="full"><label>What does it do? *</label><textarea id="fDesc" rows="2" required placeholder="One or two sentences — who it's for and what visitors can do there."></textarea></div>
+<div><label>Category</label><select id="fCat"><option>Business</option><option>E-commerce</option><option>Community</option><option>Portfolio</option><option>Tools</option><option>Blog</option></select></div>
+<div><label>Year</label><input id="fYear" type="number" value="2026"></div>
+<div><label>Tech (comma separated)</label><input id="fTech" placeholder="HTML, CSS, JavaScript"></div>
+<div><label>Preview colour</label><input id="fColor" type="color" value="#7c5cff"></div>
+<div><label>Screenshot / image URL (optional)</label><input id="fImg" placeholder="https://…/screenshot.png — leave blank for a built-in preview"></div>
+<div><label>Tags (comma separated)</label><input id="fTags" placeholder="shop, menu, booking"></div>
+<div><label><input type="checkbox" id="fFeat" style="width:auto"> Featured — show first</label></div>
+<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Save site</button><button class="btn" type="button" onclick="clearForm()">Clear</button><button class="btn ghost" type="button" onclick="exportJSON()">Export JSON</button><button class="btn ghost" type="button" onclick="document.getElementById('imp').click()">Import JSON</button><input type="file" id="imp" accept=".json" hidden onchange="importJSON(event)"><button class="btn ghost" type="button" onclick="loadDemo()">Load demo sites</button></div>
+</form></div></section>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div id="modalBody"></div></div></div>
+<footer><div class="wrap">Made with the Website Showcase • Click a card to visit the live site • All sites save in this browser (localStorage).</div></footer>
+
+<script>
+const KEY='websiteShowcaseV1';
+const DEMO=[
+{id:'1',title:'Englewood Radio',url:'https://example.com/englewood-radio',desc:'Community web radio for Englewood, Chicago — live player, schedule, DJs and song requests.',cat:'Community',year:2026,tech:'HTML, JavaScript, AzuraCast',color:'#e11d48',tags:['radio','music','community'],feat:true,img:''},
+{id:'2',title:'Luna Bakery',url:'https://example.com/luna-bakery',desc:'Bakery site with menu, daily specials, cake orders and opening hours.',cat:'Business',year:2026,tech:'HTML, CSS, JavaScript',color:'#f59e0b',tags:['food','orders','menu'],feat:true,img:''},
+{id:'3',title:'Fresh Market Online',url:'https://example.com/fresh-market',desc:'Online grocery shop — browse products, build a basket and book delivery.',cat:'E-commerce',year:2025,tech:'HTML, JavaScript, Stripe',color:'#059669',tags:['shop','groceries','delivery'],feat:false,img:''},
+{id:'4',title:'Studio Ana — Photography',url:'https://example.com/studio-ana',desc:'Photographer portfolio with galleries, packages and a booking form.',cat:'Portfolio',year:2025,tech:'HTML, CSS, JavaScript',color:'#7c3aed',tags:['photos','portfolio','booking'],feat:false,img:''},
+{id:'5',title:'TaskFlow',url:'https://example.com/taskflow',desc:'Simple team task board — lists, priorities, due dates and progress.',cat:'Tools',year:2026,tech:'JavaScript, localStorage',color:'#2563eb',tags:['tasks','teams','productivity'],feat:false,img:''},
+{id:'6',title:'Northside Coffee',url:'https://example.com/northside-coffee',desc:'Coffee shop site with menu, loyalty card and events calendar.',cat:'Business',year:2024,tech:'HTML, CSS',color:'#92400e',tags:['coffee','events','menu'],feat:false,img:''}
+];
+let S=load();
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return{owner:'Web Studio',tag:'Websites I built — click any card to visit it',about:'I design and build websites for businesses, community projects and creators — fast, mobile-friendly, and easy to update.',contact:'Add your email or WhatsApp in Manage below',sites:DEMO}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+let cat='All',list=false;
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function host(u){try{return new URL(u).hostname}catch(e){return u}}
+function preview(s,big){if(s.img)return `<img src="${esc(s.img)}" alt="">`;return `<div class="mock"><div style="font-weight:800">${esc(s.title)}</div><div class="bar w80"></div><div class="bar w60"></div><div class="bar"></div><span class="pill" style="background:${esc(s.color)}">Visit site →</span></div>`}
+function render(){
+document.getElementById('ownerName').textContent=S.owner;document.getElementById('ownerTag').textContent=S.tag;
+document.getElementById('aboutText').textContent=S.about;document.getElementById('contactText').textContent=S.contact;
+const q=(document.getElementById('q').value||'').toLowerCase(),sort=document.getElementById('sort').value;
+const cats=['All',...new Set(S.sites.map(s=>s.cat))];
+document.getElementById('catSel').innerHTML=cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('');
+document.getElementById('chips').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`).join('');
+let list=S.sites.filter(s=>(cat==='All'||s.cat===cat)&&(!q||(s.title+' '+s.desc+' '+s.cat+' '+s.tech+' '+s.tags.join(' ')).toLowerCase().includes(q)));
+if(sort==='az')list.sort((a,b)=>a.title.localeCompare(b.title));else if(sort==='new')list.sort((a,b)=>b.year-a.year);else list.sort((a,b)=>(b.feat-a.feat)||b.year-a.year);
+document.getElementById('stTotal').textContent=S.sites.length;document.getElementById('stFeat').textContent=S.sites.filter(s=>s.feat).length;
+document.getElementById('stCats').textContent=new Set(S.sites.map(s=>s.cat)).size;document.getElementById('stNew').textContent=S.sites.length?Math.max(...S.sites.map(s=>s.year)):'—';
+document.getElementById('grid').className='grid'+(list?' list':'');
+document.getElementById('empty').style.display=list.length?'none':'block';
+document.getElementById('grid').innerHTML=list.map(s=>`
+<article class="card"><div class="browser"><i></i><i></i><i></i><span>${esc(host(s.url))}</span></div>
+<div class="preview" style="background:linear-gradient(135deg,${esc(s.color)},#111827)">${s.feat?'<span class="feat">★ Featured</span>':''}${preview(s)}</div>
+<div class="body"><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p>
+<div class="tags">${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+<div class="meta"><span>${esc(s.cat)} • ${esc(s.year)}</span><span>${esc(s.tech)}</span></div>
+<div class="actions"><a class="btn primary" href="${esc(s.url)}" target="_blank" rel="noopener">Visit site ↗</a><button class="btn" onclick="openSite('${s.id}')">Details</button><button class="btn" onclick="editSite('${s.id}')">Edit</button><button class="btn ghost" onclick="delSite('${s.id}')">✕</button></div>
+</div></article>`).join('');
+}
+function setCat(c){cat=c;render()}
+function openSite(id){const s=S.sites.find(x=>x.id===id);if(!s)return;document.getElementById('modalBody').innerHTML=`
+<div class="browser"><i></i><i></i><i></i><span>${esc(host(s.url))}</span></div>
+<div class="preview" style="background:linear-gradient(135deg,${esc(s.color)},#111827)">${preview(s,true)}</div>
+<div class="body"><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p><div class="tags">${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+<p><b>Category:</b> ${esc(s.cat)} • <b>Year:</b> ${esc(s.year)}<br><b>Tech:</b> ${esc(s.tech)}<br><b>Link:</b> <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></p>
+<div class="actions"><a class="btn primary" href="${esc(s.url)}" target="_blank" rel="noopener">Visit site ↗</a><button class="btn" onclick="copyLink('${esc(s.url)}')">Copy link</button><button class="btn" onclick="closeModal()">Close</button></div></div>`;
+document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function copyLink(u){navigator.clipboard&&navigator.clipboard.writeText(u);alert('Link copied: '+u)}
+function saveSite(e){e.preventDefault();const id=document.getElementById('sid').value||String(Date.now());
+const s={id,title:fTitle.value.trim(),url:fUrl.value.trim(),desc:fDesc.value.trim(),cat:fCat.value,year:+fYear.value||2026,tech:fTech.value.trim(),color:fColor.value,img:fImg.value.trim(),tags:fTags.value.split(',').map(x=>x.trim()).filter(Boolean),feat:fFeat.checked};
+const i=S.sites.findIndex(x=>x.id===id);if(i>=0)S.sites[i]=s;else S.sites.unshift(s);save();clearForm();render();alert('Saved: '+s.title)}
+function editSite(id){const s=S.sites.find(x=>x.id===id);if(!s)return;sid.value=s.id;fTitle.value=s.title;fUrl.value=s.url;fDesc.value=s.desc;fCat.value=s.cat;fYear.value=s.year;fTech.value=s.tech;fColor.value=s.color;fImg.value=s.img||'';fTags.value=s.tags.join(', ');fFeat.checked=!!s.feat;document.getElementById('add').scrollIntoView({behavior:'smooth'})}
+function delSite(id){if(!confirm('Delete this site from the showcase?'))return;S.sites=S.sites.filter(x=>x.id!==id);save();render()}
+function clearForm(){document.getElementById('siteForm').reset();sid.value='';fYear.value=2026;fColor.value='#7c5cff'}
+function editProfile(){const n=prompt('Your / studio name:',S.owner);if(n)S.owner=n;const t=prompt('Tagline:',S.tag);if(t)S.tag=t;const a=prompt('About you:',S.about);if(a)S.about=a;const c=prompt('Contact (email / WhatsApp):',S.contact);if(c)S.contact=c;save();render()}
+function exportJSON(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='website-showcase.json';a.click()}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();render();alert('Imported!')}catch(err){alert('That file is not valid JSON.')}};r.readAsText(f)}
+function loadDemo(){if(!confirm('Load the 6 demo sites? This replaces the current list.'))return;S.sites=DEMO;save();render()}
+document.getElementById('themeBtn').onclick=()=>{document.body.classList.toggle('light');themeBtn.textContent=document.body.classList.contains('light')?'🌙 Dark':'🌙 Light'};
+document.getElementById('viewBtn').onclick=()=>{list=!list;viewBtn.textContent=list?'Grid view':'List view';document.getElementById('grid').classList.toggle('list',list)};
+render();
+</script></body></html>

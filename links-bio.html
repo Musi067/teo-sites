@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Links — Bio</title>
+<style>
+:root{--bg:#ececec;--stage:#f7f7f5;--text:#141414;--muted:#5c5c5c;--line:#dcdcdc;--red:#c1272d;--card:#fff}
+.dark{--bg:#111214;--stage:#1a1b1e;--text:#f2f2f2;--muted:#a8a8a8;--line:#333;--card:#222327}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+button{cursor:pointer}
+/* Widescreen stage, scaled and centred in the middle */
+.stage{width:min(1240px,96vw);background:var(--stage);border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.18);padding:48px 24px 40px;text-align:center}
+.inner{max-width:760px;margin:auto}
+.topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:999px;font-weight:600}
+.avatar{width:190px;height:190px;border-radius:50%;object-fit:cover;object-position:center 18%;border:6px solid #fff;outline:4px solid var(--red);box-shadow:0 16px 40px rgba(0,0,0,.25);background:#c1272d}
+h1{font-size:42px;margin:20px 0 4px;line-height:1.1}
+.handle{color:var(--muted);font-size:17px;margin:0 0 12px}
+.bio{color:var(--muted);font-size:18px;line-height:1.55;max-width:620px;margin:0 auto 26px}
+/* Social icons — centred row, exactly like the image you sent */
+.icons{display:flex;justify-content:center;align-items:center;gap:30px;flex-wrap:wrap;padding:6px 0 28px}
+.icons a{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:transparent;transition:.15s}
+.icons a:hover{transform:translateY(-4px) scale(1.08);background:var(--card);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.icons img{width:42px;height:42px;object-fit:contain;display:block}
+.dark .icons img{filter:invert(1)}
+.links{display:flex;flex-direction:column;gap:12px;max-width:620px;margin:auto}
+.link{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--text);font-weight:700;font-size:17px;transition:.15s;text-align:left}
+.link:hover{transform:translateY(-2px);border-color:var(--red);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.link .emoji{font-size:22px;width:30px;text-align:center}
+.link small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.link .arrow{margin-left:auto;color:var(--muted)}
+.link.featured{background:var(--red);color:#fff;border-color:var(--red)}
+.link.featured small{color:#ffe1e1}.link.featured .arrow{color:#fff}
+.manage{max-width:760px;margin:22px auto 0;text-align:left}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){form{grid-template-columns:1fr}h1{font-size:32px}.avatar{width:150px;height:150px}.icons{gap:18px}.icons img{width:34px;height:34px}.stage{padding:30px 14px}}
+input,textarea,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--stage);color:var(--text);font:inherit}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.social-edit{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:16px}
+</style></head>
+<body>
+<div class="stage"><div class="inner">
+<div class="topbar"><button class="btn" id="themeBtn">🌙 Dark</button><button class="btn" onclick="document.getElementById('manage').scrollIntoView({behavior:'smooth'})">✎ Edit page</button></div>
+<img class="avatar" id="avatar" src="assets/profile.jpg" alt="Profile photo">
+<h1 id="name">Your Name</h1>
+<p class="handle" id="handle">@yourname</p>
+<p class="bio" id="bio">I create websites. Find all my work and socials below — tap any icon or link.</p>
+
+<!-- Social icons, centred under the photo, like your image -->
+<div class="icons" id="icons"></div>
+
+<div class="links" id="links"></div>
+<p style="color:var(--muted);font-size:14px;margin-top:22px">📍 Englewood, Chicago • 💼 Available for new projects</p>
+</div></div>
+
+<div class="stage manage" id="manage" style="padding:22px"><div class="inner" style="text-align:left">
+<div class="panel"><h2 style="margin-top:0">Edit this page</h2>
+<p style="color:var(--muted)">Change the name, bio, social links and website links — it saves in this browser. Replace the photo by swapping <code>assets/profile.jpg</code>.</p>
+<form onsubmit="saveProfile(event)">
+<div><label>Name</label><input id="pName"></div>
+<div><label>Handle</label><input id="pHandle" placeholder="@yourname"></div>
+<div class="full"><label>Bio</label><textarea id="pBio" rows="2"></textarea></div>
+<div class="full"><label>Social links — paste each profile URL (leave blank to hide that icon)</label><div id="socialEdit"></div></div>
+<div class="full"><button class="btn" type="submit" style="background:var(--red);color:#fff;border-color:var(--red)">Save profile</button></div>
+</form>
+<hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+<h3>Add a link button</h3>
+<form onsubmit="addLink(event)">
+<div><label>Button title *</label><input id="lTitle" required placeholder="e.g. My Websites"></div>
+<div><label>Link *</label><input id="lUrl" required placeholder="https://…"></div>
+<div><label>Small text under it</label><input id="lSub" placeholder="e.g. All my sites in one place"></div>
+<div><label>Emoji</label><input id="lEmoji" placeholder="🌐" value="🔗"></div>
+<div class="full row"><button class="btn" type="submit" style="background:var(--red);color:#fff;border-color:var(--red)">+ Add link</button><button class="btn" type="button" onclick="loadDemo()">Load demo links</button><button class="btn" type="button" onclick="exportJSON()">Export</button><button class="btn" type="button" onclick="resetAll()">Reset</button></div>
+</form>
+</div></div></div>
+<footer>Links bio • Widescreen layout, centred • Icons: Discord, GitHub, Facebook, Instagram, LinkedIn, TikTok, X, YouTube</footer>
+
+<script>
+const KEY='linksBioV1';
+const SOCIALS=[
+ {id:'discord',label:'Discord',def:'https://discord.com'},
+ {id:'github',label:'GitHub',def:'https://github.com'},
+ {id:'facebook',label:'Facebook',def:'https://facebook.com'},
+ {id:'instagram',label:'Instagram',def:'https://instagram.com'},
+ {id:'linkedin',label:'LinkedIn',def:'https://linkedin.com'},
+ {id:'tiktok',label:'TikTok',def:'https://tiktok.com'},
+ {id:'x',label:'X',def:'https://x.com'},
+ {id:'youtube',label:'YouTube',def:'https://youtube.com'}
+];
+const DEMO_LINKS=[
+ {title:'My Websites',sub:'All my sites in one place',url:'website-showcase.html',emoji:'🌐',feat:true},
+ {title:'Englewood Radio',sub:'Community radio — Englewood, Chicago',url:'community-radio.html',emoji:'📻',feat:false},
+ {title:'Luna Bakery',sub:'Bakery site — menu & orders',url:'https://example.com/luna-bakery',emoji:'🍞',feat:false},
+ {title:'Fresh Market Online',sub:'Online grocery shop',url:'https://example.com/fresh-market',emoji:'🛒',feat:false}
+];
+let S=load();
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return{name:'Your Name',handle:'@yourname',bio:'I create websites. Find all my work and socials below — tap any icon or link.',socials:Object.fromEntries(SOCIALS.map(s=>[s.id,s.def])),links:DEMO_LINKS}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+ document.getElementById('name').textContent=S.name;
+ document.getElementById('handle').textContent=S.handle;
+ document.getElementById('bio').textContent=S.bio;
+ document.getElementById('icons').innerHTML=SOCIALS.filter(s=>S.socials[s.id]).map(s=>`<a href="${esc(S.socials[s.id])}" target="_blank" rel="noopener" title="${s.label}" aria-label="${s.label}"><img src="assets/icons/${s.id}.png" alt="${s.label}"></a>`).join('');
+ document.getElementById('links').innerHTML=S.links.map((l,i)=>`<a class="link ${l.feat?'featured':''}" href="${esc(l.url)}" ${/^https?:/.test(l.url)?'target="_blank" rel="noopener"':''}><span class="emoji">${esc(l.emoji||'🔗')}</span><span>${esc(l.title)}${l.sub?`<small>${esc(l.sub)}</small>`:''}</span><span class="arrow">↗</span><button type="button" title="Remove" onclick="event.preventDefault();delLink(${i})" style="background:none;border:none;font-size:16px">✕</button></a>`).join('')||'<p style="color:var(--muted)">No links yet — add one below.</p>';
+ document.getElementById('pName').value=S.name;document.getElementById('pHandle').value=S.handle;document.getElementById('pBio').value=S.bio;
+ document.getElementById('socialEdit').innerHTML=SOCIALS.map(s=>`<label>${s.label}</label><input data-soc="${s.id}" value="${esc(S.socials[s.id]||'')}" placeholder="${s.def}">`).join('');
+}
+function saveProfile(e){e.preventDefault();S.name=pName.value.trim()||'Your Name';S.handle=pHandle.value.trim()||'@yourname';S.bio=pBio.value.trim();
+ document.querySelectorAll('[data-soc]').forEach(inp=>{S.socials[inp.dataset.soc]=inp.value.trim()});save();render();alert('Saved!')}
+function addLink(e){e.preventDefault();S.links.push({title:lTitle.value.trim(),url:lUrl.value.trim(),sub:lSub.value.trim(),emoji:lEmoji.value.trim()||'🔗',feat:false});save();render();e.target.reset();lEmoji.value='🔗'}
+function delLink(i){if(!confirm('Remove this link?'))return;S.links.splice(i,1);save();render()}
+function loadDemo(){S.links=DEMO_LINKS;save();render()}
+function exportJSON(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='links-bio.json';a.click()}
+function resetAll(){if(!confirm('Reset the page to the demo?'))return;localStorage.removeItem(KEY);S=load();save();render()}
+document.getElementById('themeBtn').onclick=()=>{document.body.classList.toggle('dark');themeBtn.textContent=document.body.classList.contains('dark')?'☀️ Light':'🌙 Dark'};
+render();
+</script></body></html>
