@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Book an appointment at Zaria's — Englewood, Chicago. Pick a service, date and time, and confirm in under a minute.">
+<meta name="theme-color" content="#1a120b">
+<title>Book an appointment — Zaria's, Englewood, Chicago</title>
+<style>
+  :root{
+    --bg:#faf6f0; --surface:#ffffff; --ink:#1a120b; --muted:#6f6156;
+    --line:#e7dccf; --accent:#b4552d; --accent-ink:#ffffff; --accent-soft:#fbeee5;
+    --gold:#c99a3c; --ok:#1f7a4d; --ok-soft:#e6f4ec; --err:#b3261e; --err-soft:#fdecea;
+    --warn:#8a5a00; --warn-soft:#fff3d6;
+    --radius:16px; --shadow:0 10px 30px rgba(26,18,11,.10);
+    --footer-h:84px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;padding-bottom:calc(var(--footer-h) + env(safe-area-inset-bottom,0px) + 24px);
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    background:linear-gradient(160deg,#241710 0%,#3a2013 55%,#5a2c16 100%);
+    color:#fff;padding:28px 0 22px;margin-bottom:20px;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .monogram{
+    width:52px;height:52px;flex:0 0 52px;border-radius:50%;
+    border:2px solid var(--gold);display:grid;place-items:center;
+    font-size:26px;font-weight:700;color:var(--gold);
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .brand h1{margin:0;font-size:28px;line-height:1.1;font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px}
+  .brand .place{margin:2px 0 0;color:#e8cdb4;font-size:14px}
+  .tagline{margin:14px 0 0;font-size:16px;color:#f3e4d3}
+  .hours{margin:8px 0 0;font-size:13.5px;color:#d9bfa5}
+  .hours strong{color:#fff;font-weight:600}
+
+  /* ---------- Progress ---------- */
+  .progress{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+  .dots{display:flex;gap:8px;flex:1}
+  .dot{flex:1;height:6px;border-radius:99px;background:var(--line);transition:background .3s ease}
+  .dot.on{background:var(--accent)}
+  .progress .step-label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+
+  /* ---------- Steps ---------- */
+  .step{display:none}
+  .step.active{display:block;animation:stepIn .32s ease both}
+  @keyframes stepIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  .step.back.active{animation-name:stepInBack}
+  @keyframes stepInBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  h2.step-title{margin:0 0 4px;font-size:22px}
+  .step-sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+
+  .back-btn{
+    appearance:none;border:0;background:none;color:var(--accent);font:inherit;
+    font-weight:600;font-size:15px;padding:10px 4px;margin:0 0 6px -4px;cursor:pointer;
+    min-height:44px;display:inline-flex;align-items:center;gap:6px;
+  }
+  .back-btn:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- Service cards ---------- */
+  .services{display:grid;gap:12px}
+  .service{
+    appearance:none;width:100%;text-align:left;font:inherit;cursor:pointer;
+    background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);
+    padding:16px;min-height:76px;display:flex;align-items:center;gap:14px;
+    transition:border-color .18s ease,background .18s ease,transform .12s ease;
+  }
+  .service:active{transform:scale(.99)}
+  .service[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--shadow)}
+  .service .info{flex:1;min-width:0}
+  .service .name{font-size:17px;font-weight:700}
+  .service .meta{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .service .price{text-align:right;flex:0 0 auto}
+  .service .price .amt{font-size:19px;font-weight:800}
+  .service .price .dep{font-size:12.5px;color:var(--accent);font-weight:600}
+  .check{
+    width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid var(--line);
+    display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800;background:transparent;
+  }
+  .service[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent)}
+
+  /* ---------- Dates & times ---------- */
+  .dates{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .date-chip{
+    appearance:none;font:inherit;cursor:pointer;scroll-snap-align:start;
+    flex:0 0 68px;min-height:76px;border-radius:14px;border:2px solid var(--line);
+    background:var(--surface);padding:10px 4px;text-align:center;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .date-chip .dow{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .date-chip .dnum{display:block;font-size:22px;font-weight:800;line-height:1.2}
+  .date-chip .mon{display:block;font-size:12px;color:var(--muted)}
+  .date-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .date-chip[aria-pressed="true"] .dow,.date-chip[aria-pressed="true"] .mon{color:var(--accent)}
+  .date-chip:disabled{opacity:.38;cursor:not-allowed}
+  .date-chip .closed-tag{display:block;font-size:10.5px;font-weight:700;color:var(--err);text-transform:uppercase;letter-spacing:.04em}
+
+  h3.section{margin:18px 0 10px;font-size:16px}
+  .times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (min-width:480px){.times{grid-template-columns:repeat(4,1fr)}}
+  .time-chip{
+    appearance:none;font:inherit;cursor:pointer;min-height:52px;border-radius:12px;
+    border:2px solid var(--line);background:var(--surface);font-weight:700;font-size:15.5px;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .time-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+  .time-chip:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through;font-weight:500}
+  .slot-note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+  .slot-note.loading::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;vertical-align:-1px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Form ---------- */
+  .field{margin-bottom:16px}
+  label.flabel{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+  label.flabel .opt{font-weight:500;color:var(--muted);font-size:13px}
+  input[type="text"],input[type="tel"],input[type="email"],textarea{
+    width:100%;font:inherit;font-size:16px;padding:14px;border:2px solid var(--line);
+    border-radius:12px;background:var(--surface);color:var(--ink);min-height:54px;
+  }
+  textarea{min-height:84px;resize:vertical}
+  input.invalid,textarea.invalid{border-color:var(--err)}
+  .error{display:none;color:var(--err);font-size:13.5px;font-weight:600;margin-top:6px}
+  .error.show{display:block}
+
+  /* ---------- Cards / summary / policies ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .summary{margin-bottom:18px}
+  .summary h3{margin:0 0 10px;font-size:16px}
+  .sum-row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:15px}
+  .sum-row + .sum-row{border-top:1px dashed var(--line)}
+  .sum-row .k{color:var(--muted)}
+  .sum-row .v{font-weight:700;text-align:right}
+  .sum-row.total .v{color:var(--accent);font-size:17px}
+
+  .policies{margin:0 0 16px}
+  .policies h3{margin:0 0 8px;font-size:16px}
+  .policies ul{margin:0;padding-left:20px;font-size:14.5px;color:#3d2f24}
+  .policies li{margin:6px 0}
+  .ack{
+    display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+    background:var(--warn-soft);border:1.5px solid #ecd9a8;border-radius:12px;padding:14px;
+    font-size:15px;font-weight:600;min-height:56px;
+  }
+  .ack input{width:24px;height:24px;flex:0 0 24px;margin:1px 0 0;accent-color:var(--accent)}
+  .ack.invalid{border-color:var(--err);background:var(--err-soft)}
+
+  /* ---------- Confirmation ---------- */
+  .done-icon{
+    width:72px;height:72px;border-radius:50%;background:var(--ok-soft);color:var(--ok);
+    display:grid;place-items:center;font-size:36px;font-weight:800;margin:8px auto 14px;
+  }
+  .done-icon.saved{background:var(--warn-soft);color:var(--warn)}
+  .center{text-align:center}
+  .ref{display:inline-block;background:var(--accent-soft);border:1.5px dashed var(--accent);color:var(--accent);
+    font-weight:800;border-radius:10px;padding:8px 14px;margin:10px 0;font-size:16px;letter-spacing:.03em;word-break:break-all}
+  .visit{margin-top:16px;text-align:left}
+  .visit h3{margin:0 0 8px;font-size:16px}
+  .visit p{margin:4px 0;font-size:15px}
+  .visit a{color:var(--accent);font-weight:700}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance:none;font:inherit;cursor:pointer;border-radius:14px;border:2px solid transparent;
+    min-height:56px;padding:14px 20px;font-size:16.5px;font-weight:800;width:100%;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+    transition:opacity .18s ease,transform .12s ease;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink);margin-top:10px}
+
+  /* ---------- Sticky footer CTA ---------- */
+  .sticky-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  .sticky-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .sticky-summary{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.35}
+  .sticky-summary strong{display:block;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-bar .btn{width:auto;flex:0 0 auto;min-width:148px}
+
+  /* ---------- Footer ---------- */
+  footer.site{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;text-align:center}
+  footer.site .fname{font-weight:800;color:var(--ink);font-size:16px}
+  footer.site p{margin:4px 0}
+  footer.site a{color:var(--accent);font-weight:700;text-decoration:none}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    .slot-note.loading::after{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="monogram" id="monogram" aria-hidden="true">Z</div>
+      <div>
+        <h1 id="biz-name">Zaria's</h1>
+        <p class="place" id="biz-place">Englewood, Chicago</p>
+      </div>
+    </div>
+    <p class="tagline" id="biz-tagline"></p>
+    <p class="hours" id="biz-hours"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="progress" id="progress" aria-hidden="false">
+    <div class="dots" aria-hidden="true">
+      <span class="dot on" data-dot="1"></span>
+      <span class="dot" data-dot="2"></span>
+      <span class="dot" data-dot="3"></span>
+    </div>
+    <span class="step-label" id="step-label" aria-live="polite">Step 1 of 3</span>
+  </div>
+
+  <!-- STEP 1 : SERVICE -->
+  <section class="step active" id="step-1" aria-labelledby="step1-title">
+    <h2 class="step-title" id="step1-title">Choose your service</h2>
+    <p class="step-sub">Tap a service to continue. A deposit holds your slot — the rest is due at your appointment.</p>
+    <div class="services" id="services" role="group" aria-label="Services"></div>
+  </section>
+
+  <!-- STEP 2 : DATE & TIME -->
+  <section class="step" id="step-2" aria-labelledby="step2-title">
+    <button type="button" class="back-btn" data-back="1">&#8592; Back</button>
+    <h2 class="step-title" id="step2-title">Pick a date &amp; time</h2>
+    <p class="step-sub" id="step2-sub"></p>
+    <div class="dates" id="dates" role="group" aria-label="Available dates, next 14 days"></div>
+    <h3 class="section" id="times-title">Available start times</h3>
+    <div class="times" id="times" role="group" aria-labelledby="times-title"></div>
+    <p class="slot-note" id="slot-note" aria-live="polite"></p>
+  </section>
+
+  <!-- STEP 3 : DETAILS -->
+  <section class="step" id="step-3" aria-labelledby="step3-title">
+    <button type="button" class="back-btn" data-back="2">&#8592; Back</button>
+    <h2 class="step-title" id="step3-title">Your details</h2>
+    <p class="step-sub">We will text this number to confirm your appointment.</p>
+
+    <div class="card summary" aria-label="Booking summary">
+      <h3>Booking summary</h3>
+      <div id="summary-rows"></div>
+    </div>
+
+    <form id="details-form" novalidate>
+      <div class="field">
+        <label class="flabel" for="f-name">Full name</label>
+        <input type="text" id="f-name" name="name" autocomplete="name" placeholder="e.g. Jordan Smith" aria-describedby="e-name">
+        <p class="error" id="e-name" role="alert">Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label class="flabel" for="f-phone">Mobile phone</label>
+        <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="(312) 555-0100" aria-describedby="e-phone">
+        <p class="error" id="e-phone" role="alert">Please enter a valid phone number (at least 10 digits).</p>
+      </div>
+      <div class="field">
+        <label class="flabel" for="f-email">Email <span class="opt">(optional)</span></label>
+        <input type="email" id="f-email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="e-email">
+        <p class="error" id="e-email" role="alert">That email does not look right — check it or leave it blank.</p>
+      </div>
+      <div class="field">
+        <label class="flabel" for="f-notes">Notes for your stylist <span class="opt">(optional)</span></label>
+        <textarea id="f-notes" name="notes" placeholder="Hair length, inspiration, allergies — anything that helps."></textarea>
+      </div>
+    </form>
+
+    <div class="card policies" aria-labelledby="policies-title">
+      <h3 id="policies-title">Booking policies</h3>
+      <ul id="policies-list"></ul>
+    </div>
+
+    <label class="ack" id="ack-wrap" for="f-ack">
+      <input type="checkbox" id="f-ack" aria-describedby="e-ack">
+      <span>I understand and agree to the booking policies above, including the deposit and 24-hour cancellation policy.</span>
+    </label>
+    <p class="error" id="e-ack" role="alert">Please tick the box to agree to the booking policies before confirming.</p>
+  </section>
+
+  <!-- CONFIRMATION -->
+  <section class="step" id="step-done" aria-labelledby="done-title">
+    <div class="center">
+      <div class="done-icon" id="done-icon" aria-hidden="true">&#10003;</div>
+      <h2 class="step-title" id="done-title">You're booked!</h2>
+      <p class="step-sub" id="done-message"></p>
+      <div id="done-ref-wrap"></div>
+    </div>
+    <div class="card summary" aria-label="Appointment summary">
+      <h3>Your appointment</h3>
+      <div id="done-summary-rows"></div>
+    </div>
+    <div class="card visit" aria-label="Salon contact">
+      <h3 id="visit-title">Visit us</h3>
+      <p id="visit-address"></p>
+      <p id="visit-phone"></p>
+      <p id="visit-hours"></p>
+    </div>
+    <div style="margin-top:16px">
+      <button type="button" class="btn btn-primary" id="btn-ics">Add to calendar (.ics)</button>
+      <button type="button" class="btn btn-ghost" id="btn-again">Book another appointment</button>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p class="fname" id="foot-name"></p>
+    <p id="foot-address"></p>
+    <p id="foot-contact"></p>
+    <p id="foot-hours"></p>
+  </footer>
+</main>
+
+<div class="sticky-bar" id="sticky-bar">
+  <div class="sticky-inner">
+    <div class="sticky-summary" id="sticky-summary" aria-live="polite">
+      <strong>Pick a service</strong>
+      <span>Prices include deposit shown</span>
+    </div>
+    <button type="button" class="btn btn-primary" id="cta" disabled>Continue</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   EDIT ME — BUSINESS DETAILS
+   These are PLACEHOLDERS until Zaria's real details are confirmed.
+   Replace the phone, street address and Instagram handle below with
+   the real ones; everything on the page updates from here.
+   ===================================================================== */
+var BUSINESS = {
+  name: "Zaria's",
+  tagline: "Healthy hair, honest prices — cuts, color, braids and silk presses in the heart of Englewood.",
+  place: "Englewood, Chicago",
+  phone: "(312) 555-0147",              // PLACEHOLDER — replace with the salon's real number
+  address: "Englewood, Chicago, IL",    // PLACEHOLDER — replace with the real street address
+  instagram: "@zarias.englewood",       // PLACEHOLDER — replace with the real Instagram handle
+  hoursText: "Tue–Sat, 9:00 AM – 6:00 PM · Closed Sundays & Mondays",
+  openHour: 9,                          // first appointment start (24h)
+  closeHour: 18,                        // salon closes; services must finish by then
+  closedWeekdays: [0, 1],                // 0 = Sunday, 1 = Monday
+  policies: [
+    "A deposit is required to hold your slot. Your deposit goes toward your service total; the balance is due at your appointment.",
+    "Cancellation policy: please give at least 24 hours' notice to cancel or reschedule. Late cancellations and no-shows forfeit the deposit.",
+    "Late policy: please arrive on time. If you are more than 15 minutes late, we may need to shorten or reschedule your service and the deposit may be forfeited.",
+    "Running late or need to change your appointment? Call or text the salon as soon as you can."
+  ]
+};
+
+/* =====================================================================
+   EDIT ME — SERVICES & PRICES
+   price / deposit in dollars, durationMin in minutes.
+   Add, remove or reprice services here; the page rebuilds itself.
+   ===================================================================== */
+var CONFIG = {
+  /* API_BASE: where the booking backend (PocketBase) lives.
+     ""  = same origin as this page (the usual setup when the page is
+           served by / alongside the backend).
+     Or set it to the backend's full web address — no trailing slash.
+     Can also be overridden per-visit with ?api=ADDRESS in the URL,
+     which is then remembered on that device. */
+  API_BASE: "",
+  services: [
+    { id: "signature-cut",    name: "Signature Cut",       price: 65,  durationMin: 60,  deposit: 20 },
+    { id: "silk-press",       name: "Silk Press",          price: 85,  durationMin: 90,  deposit: 25 },
+    { id: "full-color",       name: "Full Color",          price: 140, durationMin: 150, deposit: 40 },
+    { id: "knotless-braids",  name: "Knotless Braids",     price: 180, durationMin: 240, deposit: 50 },
+    { id: "deep-conditioning",name: "Deep Conditioning",   price: 45,  durationMin: 45,  deposit: 15 },
+    { id: "trim-shape-up",    name: "Trim & Shape-Up",     price: 35,  durationMin: 30,  deposit: 10 }
+  ]
+};
+
+/* ---------------- API base resolution: ?api= wins, then stored, then CONFIG ---------------- */
+function resolveApiBase() {
+  var param = null;
+  try { param = new URLSearchParams(window.location.search).get("api"); } catch (e) { param = null; }
+  if (param) {
+    var clean = param.replace(/\/+$/, "");
+    try { localStorage.setItem("zariasApiBase", clean); } catch (e) {}
+    return clean;
+  }
+  var stored = null;
+  try { stored = localStorage.getItem("zariasApiBase"); } catch (e) {}
+  if (stored) return stored.replace(/\/+$/, "");
+  return (CONFIG.API_BASE || "").replace(/\/+$/, "");
+}
+var API_BASE = resolveApiBase();
+
+/* ---------------- State ---------------- */
+var state = {
+  step: 1,
+  service: null,      // service object
+  date: null,         // "YYYY-MM-DD"
+  dateLabel: "",
+  time: null,         // "HH:MM" 24h
+  taken: {},          // "HH:MM" -> true for the selected date
+  submitting: false,
+  lastBooking: null   // for .ics download
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function money(n) { return "$" + Number(n).toFixed(0); }
+function fmtDuration(min) {
+  if (min < 60) return min + " min";
+  var h = Math.floor(min / 60), m = min % 60;
+  return m ? h + " hr " + m + " min" : h + (h === 1 ? " hr" : " hrs");
+}
+function fmtTime(hhmm) {
+  var p = hhmm.split(":"), h = parseInt(p[0], 10), m = p[1];
+  var suffix = h >= 12 ? "PM" : "AM";
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ":" + m + " " + suffix;
+}
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function toISODate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var DOW_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function prettyDate(iso) {
+  var p = iso.split("-");
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  return DOW_FULL[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+function phoneHref(phone) { return "tel:" + String(phone).replace(/[^+\d]/g, ""); }
+
+/* ---------------- Business chrome (header / footer / policies) ---------------- */
+function renderBusiness() {
+  document.title = "Book an appointment — " + BUSINESS.name + ", " + BUSINESS.place;
+  $("monogram").textContent = BUSINESS.name.charAt(0) || "Z";
+  $("biz-name").textContent = BUSINESS.name;
+  $("biz-place").textContent = BUSINESS.place;
+  $("biz-tagline").textContent = BUSINESS.tagline;
+  $("biz-hours").innerHTML = "<strong>Hours:</strong> " + esc(BUSINESS.hoursText);
+
+  $("foot-name").textContent = BUSINESS.name + " — " + BUSINESS.place;
+  $("foot-address").textContent = BUSINESS.address;
+  $("foot-contact").innerHTML =
+    '<a href="' + esc(phoneHref(BUSINESS.phone)) + '">' + esc(BUSINESS.phone) + "</a>" +
+    " &nbsp;·&nbsp; Instagram " + esc(BUSINESS.instagram);
+  $("foot-hours").textContent = BUSINESS.hoursText;
+
+  $("policies-list").innerHTML = BUSINESS.policies.map(function (p) {
+    return "<li>" + esc(p) + "</li>";
+  }).join("");
+}
+
+/* ---------------- Step navigation ---------------- */
+function showStep(n, direction) {
+  state.step = n;
+  [1, 2, 3].forEach(function (i) {
+    var el = $("step-" + i);
+    el.classList.toggle("active", i === n);
+    el.classList.toggle("back", direction === "back");
+  });
+  $("step-done").classList.toggle("active", n === 4);
+  $("step-done").classList.toggle("back", direction === "back");
+
+  var dots = document.querySelectorAll(".dot");
+  dots.forEach(function (d) {
+    d.classList.toggle("on", parseInt(d.getAttribute("data-dot"), 10) <= Math.min(n, 3));
+  });
+  $("step-label").textContent = n === 4 ? "Done" : "Step " + n + " of 3";
+  $("sticky-bar").style.display = n === 4 ? "none" : "";
+  document.body.style.paddingBottom = n === 4 ? "24px" : "";
+  updateCta();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateCta() {
+  var cta = $("cta"), sum = $("sticky-summary");
+  if (state.step === 1) {
+    cta.textContent = "Continue";
+    cta.disabled = !state.service;
+    sum.innerHTML = state.service
+      ? "<strong>" + esc(state.service.name) + " · " + money(state.service.price) + "</strong><span>" +
+        fmtDuration(state.service.durationMin) + " · " + money(state.service.deposit) + " deposit to hold your slot</span>"
+      : "<strong>Pick a service</strong><span>Deposit shown on each service</span>";
+  } else if (state.step === 2) {
+    cta.textContent = "Continue";
+    cta.disabled = !(state.date && state.time);
+    sum.innerHTML = "<strong>" + esc(state.service.name) + " · " + money(state.service.price) + "</strong><span>" +
+      (state.date ? esc(prettyDate(state.date)) : "Pick a date") +
+      (state.time ? " at " + fmtTime(state.time) : "") + "</span>";
+  } else if (state.step === 3) {
+    cta.textContent = state.submitting ? "Booking…" : "Confirm booking";
+    cta.disabled = state.submitting || !$("f-ack").checked;
+    sum.innerHTML = "<strong>" + esc(state.service.name) + " · " + money(state.service.price) + "</strong><span>" +
+      esc(prettyDate(state.date)) + " at " + fmtTime(state.time) +
+      " · " + money(state.service.deposit) + " deposit</span>";
+  }
+}
+
+/* ---------------- Step 1: services ---------------- */
+function renderServices() {
+  var box = $("services");
+  box.innerHTML = "";
+  CONFIG.services.forEach(function (svc) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "service";
+    btn.setAttribute("aria-pressed", state.service && state.service.id === svc.id ? "true" : "false");
+    btn.setAttribute("aria-label",
+      svc.name + ", " + money(svc.price) + ", " + fmtDuration(svc.durationMin) +
+      ", " + money(svc.deposit) + " deposit");
+    btn.innerHTML =
+      '<span class="check" aria-hidden="true">&#10003;</span>' +
+      '<span class="info"><span class="name">' + esc(svc.name) + "</span>" +
+      '<span class="meta" style="display:block">' + fmtDuration(svc.durationMin) + " appointment</span></span>" +
+      '<span class="price"><span class="amt">' + money(svc.price) + "</span>" +
+      '<span class="dep" style="display:block">' + money(svc.deposit) + " deposit</span></span>";
+    btn.addEventListener("click", function () {
+      var changed = !state.service || state.service.id !== svc.id;
+      state.service = svc;
+      if (changed) { state.time = null; } // duration changed: old slot may no longer fit
+      renderServices();
+      updateCta();
+    });
+    box.appendChild(btn);
+  });
+}
+
+/* ---------------- Step 2: dates & times ---------------- */
+function renderDates() {
+  var box = $("dates");
+  box.innerHTML = "";
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  for (var i = 0; i < 14; i++) {
+    (function (offset) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+      var iso = toISODate(d);
+      var closed = BUSINESS.closedWeekdays.indexOf(d.getDay()) !== -1;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-chip";
+      btn.disabled = closed;
+      btn.setAttribute("aria-pressed", state.date === iso ? "true" : "false");
+      btn.setAttribute("aria-label",
+        prettyDate(iso) + (closed ? " — closed" : "") + (offset === 0 ? " (today)" : ""));
+      btn.innerHTML =
+        '<span class="dow">' + (offset === 0 ? "Today" : DOW[d.getDay()]) + "</span>" +
+        '<span class="dnum">' + d.getDate() + "</span>" +
+        '<span class="mon">' + MON[d.getMonth()] + "</span>" +
+        (closed ? '<span class="closed-tag">Closed</span>' : "");
+      btn.addEventListener("click", function () {
+        state.date = iso;
+        state.dateLabel = prettyDate(iso);
+        state.time = null;
+        state.taken = {};
+        renderDates();
+        renderTimes();
+        updateCta();
+        fetchTakenSlots(iso);
+      });
+      box.appendChild(btn);
+    })(i);
+  }
+}
+
+function slotStarts() {
+  // Hourly starts from openHour; the service must finish by closeHour.
+  var starts = [];
+  if (!state.service) return starts;
+  var lastStartMin = BUSINESS.closeHour * 60 - state.service.durationMin;
+  for (var h = BUSINESS.openHour; h * 60 <= lastStartMin; h++) {
+    starts.push(pad2(h) + ":00");
+  }
+  return starts;
+}
+
+function renderTimes() {
+  var box = $("times"), note = $("slot-note");
+  box.innerHTML = "";
+  if (!state.date) {
+    note.className = "slot-note";
+    note.textContent = "Pick a date above to see start times.";
+    return;
+  }
+  var starts = slotStarts();
+  var now = new Date();
+  var isToday = state.date === toISODate(now);
+  var anyFree = false;
+  starts.forEach(function (t) {
+    var taken = !!state.taken[t];
+    var past = isToday && (parseInt(t.split(":")[0], 10) * 60 <= now.getHours() * 60 + now.getMinutes());
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "time-chip";
+    btn.textContent = fmtTime(t);
+    btn.disabled = taken || past;
+    btn.setAttribute("aria-pressed", state.time === t ? "true" : "false");
+    btn.setAttribute("aria-label",
+      fmtTime(t) + (taken ? " — already booked" : past ? " — already passed" : " — available"));
+    if (!taken && !past) anyFree = true;
+    btn.addEventListener("click", function () {
+      state.time = t;
+      renderTimes();
+      updateCta();
+    });
+    box.appendChild(btn);
+  });
+  if (!note.classList.contains("loading")) {
+    note.textContent = anyFree
+      ? state.service.name + " takes " + fmtDuration(state.service.durationMin) +
+        ", so the last start is " + fmtTime(starts[starts.length - 1]) +
+        " (we close at " + fmtTime(pad2(BUSINESS.closeHour) + ":00") + ")."
+      : "No start times left on this day — please pick another date.";
+  }
+}
+
+/* Grey out slots already booked that day. Fails silently: if the API is
+   unreachable the page still works and the salon confirms manually. */
+function fetchTakenSlots(iso) {
+  var note = $("slot-note");
+  note.className = "slot-note loading";
+  note.textContent = "Checking availability";
+  var url = API_BASE + "/api/collections/bookings/records?filter=" +
+    encodeURIComponent("(date='" + iso + "')") + "&perPage=200";
+  fetch(url, { headers: { "Accept": "application/json" } })
+    .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function (data) {
+      if (state.date !== iso) return; // user already moved to another day
+      var taken = {};
+      (data.items || []).forEach(function (rec) {
+        if (rec && rec.time && rec.status !== "cancelled") taken[String(rec.time).slice(0, 5)] = true;
+      });
+      state.taken = taken;
+      if (state.time && taken[state.time]) state.time = null;
+      note.className = "slot-note";
+      renderTimes();
+      updateCta();
+    })
+    .catch(function () {
+      if (state.date !== iso) return;
+      note.className = "slot-note";
+      renderTimes(); // keep all slots selectable; honest note below
+      note.textContent = "Live availability could not be loaded — pick a time and the salon will confirm it with you.";
+    });
+}
+
+/* ---------------- Step 3: summary, validation, submit ---------------- */
+function summaryRowsHTML(booking) {
+  var rows = [
+    ["Service", booking.service],
+    ["Date", prettyDate(booking.date)],
+    ["Time", fmtTime(booking.time) + " (" + fmtDuration(booking.duration_min) + ")"],
+    ["Service total", money(booking.price)],
+    ["Deposit to hold slot", money(booking.deposit)],
+    ["Due at appointment", money(booking.price - booking.deposit)]
+  ];
+  return rows.map(function (r, i) {
+    return '<div class="sum-row' + (i === rows.length - 1 ? " total" : "") + '">' +
+      '<span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + "</span></div>";
+  }).join("");
+}
+
+function renderSummary() {
+  $("summary-rows").innerHTML = summaryRowsHTML({
+    service: state.service.name, date: state.date, time: state.time,
+    duration_min: state.service.durationMin,
+    price: state.service.price, deposit: state.service.deposit
+  });
+}
+
+function setError(inputId, errorId, bad) {
+  $(inputId).classList.toggle("invalid", bad);
+  $(inputId).setAttribute("aria-invalid", bad ? "true" : "false");
+  $(errorId).classList.toggle("show", bad);
+  return !bad;
+}
+
+function validateDetails() {
+  var name = $("f-name").value.trim();
+  var phoneDigits = $("f-phone").value.replace(/\D/g, "");
+  var email = $("f-email").value.trim();
+  var ok = true, firstBad = null;
+
+  if (!setError("f-name", "e-name", name.length === 0)) { ok = false; firstBad = firstBad || "f-name"; }
+  if (!setError("f-phone", "e-phone", phoneDigits.length < 10)) { ok = false; firstBad = firstBad || "f-phone"; }
+  var emailBad = email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!setError("f-email", "e-email", emailBad)) { ok = false; firstBad = firstBad || "f-email"; }
+
+  var ackBad = !$("f-ack").checked;
+  $("ack-wrap").classList.toggle("invalid", ackBad);
+  $("e-ack").classList.toggle("show", ackBad);
+  if (ackBad) { ok = false; firstBad = firstBad || "f-ack"; }
+
+  if (firstBad) $(firstBad).focus();
+  return ok;
+}
+
+function collectBooking() {
+  return {
+    client_name: $("f-name").value.trim(),
+    phone: $("f-phone").value.trim(),
+    email: $("f-email").value.trim(),
+    service: state.service.name,
+    price: state.service.price,
+    deposit: state.service.deposit,
+    date: state.date,
+    time: state.time,
+    duration_min: state.service.durationMin,
+    notes: $("f-notes").value.trim(),
+    status: "pending"
+  };
+}
+
+function queueBooking(booking) {
+  var queue = [];
+  try { queue = JSON.parse(localStorage.getItem("zariasBookingQueue") || "[]"); } catch (e) { queue = []; }
+  if (!Array.isArray(queue)) queue = [];
+  queue.push(booking);
+  try { localStorage.setItem("zariasBookingQueue", JSON.stringify(queue)); } catch (e) {}
+}
+
+function submitBooking() {
+  if (state.submitting) return;
+  if (!validateDetails()) return;
+  var booking = collectBooking();
+  state.lastBooking = booking;
+  state.submitting = true;
+  updateCta();
+
+  fetch(API_BASE + "/api/collections/bookings/records", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(booking)
+  })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json().catch(function () { return {}; });
+    })
+    .then(function (record) {
+      state.submitting = false;
+      showConfirmation(booking, true, record && record.id ? String(record.id) : "");
+    })
+    .catch(function () {
+      // Never fake success: keep the request on this device and say so.
+      state.submitting = false;
+      queueBooking(booking);
+      showConfirmation(booking, false, "");
+    });
+}
+
+function showConfirmation(booking, sent, refId) {
+  var icon = $("done-icon"), title = $("done-title"), msg = $("done-message");
+  if (sent) {
+    icon.className = "done-icon";
+    icon.innerHTML = "&#10003;";
+    title.textContent = "You're booked!";
+    msg.textContent = "Thanks, " + booking.client_name.split(" ")[0] +
+      " — your request is in. " + BUSINESS.name + " will text " + booking.phone +
+      " to confirm and arrange your " + money(booking.deposit) + " deposit.";
+    $("done-ref-wrap").innerHTML = refId
+      ? '<span class="ref">Booking ref: ' + esc(refId) + "</span>" : "";
+  } else {
+    icon.className = "done-icon saved";
+    icon.innerHTML = "&#33;";
+    title.textContent = "Saved on this device";
+    msg.textContent = "We could not reach the salon's booking system just now, so your request was " +
+      "saved on this device — it has NOT been sent yet. Please call or text " + BUSINESS.name +
+      " at " + BUSINESS.phone + " to confirm your slot, and mention the details below.";
+    $("done-ref-wrap").innerHTML = "";
+  }
+  $("done-summary-rows").innerHTML = summaryRowsHTML(booking) +
+    '<div class="sum-row"><span class="k">Name</span><span class="v">' + esc(booking.client_name) + "</span></div>" +
+    '<div class="sum-row"><span class="k">Phone</span><span class="v">' + esc(booking.phone) + "</span></div>";
+  $("visit-title").textContent = "Visit " + BUSINESS.name;
+  $("visit-address").textContent = BUSINESS.address;
+  $("visit-phone").innerHTML = 'Call or text: <a href="' + esc(phoneHref(BUSINESS.phone)) + '">' +
+    esc(BUSINESS.phone) + "</a> · Instagram " + esc(BUSINESS.instagram);
+  $("visit-hours").textContent = BUSINESS.hoursText;
+  showStep(4, "forward");
+}
+
+/* ---------------- Add to calendar (.ics) ---------------- */
+function icsEscape(s) {
+  return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function icsLocalStamp(dateISO, hhmm, addMin) {
+  var p = dateISO.split("-"), t = hhmm.split(":");
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10),
+    parseInt(t[0], 10), parseInt(t[1], 10) + (addMin || 0));
+  return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+    "T" + pad2(d.getHours()) + pad2(d.getMinutes()) + "00";
+}
+function downloadIcs() {
+  var b = state.lastBooking;
+  if (!b) return;
+  var now = new Date();
+  var stamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) +
+    "T" + pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + "Z";
+  var lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//" + icsEscape(BUSINESS.name) + "//Booking//EN",
+    "BEGIN:VEVENT",
+    "UID:" + Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "@zarias-booking",
+    "DTSTAMP:" + stamp,
+    "DTSTART:" + icsLocalStamp(b.date, b.time, 0),
+    "DTEND:" + icsLocalStamp(b.date, b.time, b.duration_min),
+    "SUMMARY:" + icsEscape(b.service + " at " + BUSINESS.name),
+    "LOCATION:" + icsEscape(BUSINESS.name + ", " + BUSINESS.address),
+    "DESCRIPTION:" + icsEscape(
+      b.service + " appointment for " + b.client_name + ". Total " + money(b.price) +
+      ", deposit " + money(b.deposit) + ", balance " + money(b.price - b.deposit) +
+      " due at appointment. Salon: " + BUSINESS.phone + " (" + BUSINESS.instagram + ")." +
+      (b.notes ? " Notes: " + b.notes : "")),
+    "BEGIN:VALARM",
+    "TRIGGER:-PT24H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:" + icsEscape("Reminder: " + b.service + " at " + BUSINESS.name + " tomorrow"),
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "zarias-appointment-" + b.date + ".ics";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ---------------- Wiring ---------------- */
+function init() {
+  renderBusiness();
+  renderServices();
+  renderDates();
+  renderTimes();
+  updateCta();
+
+  document.querySelectorAll("[data-back]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      showStep(parseInt(btn.getAttribute("data-back"), 10), "back");
+    });
+  });
+
+  $("cta").addEventListener("click", function () {
+    if (state.step === 1 && state.service) {
+      $("step2-sub").textContent = state.service.name + " · " + fmtDuration(state.service.durationMin) +
+        " · " + money(state.service.price) + " (" + money(state.service.deposit) + " deposit). Closed Sundays & Mondays.";
+      renderDates();
+      renderTimes();
+      showStep(2, "forward");
+      if (state.date) fetchTakenSlots(state.date);
+    } else if (state.step === 2 && state.date && state.time) {
+      renderSummary();
+      showStep(3, "forward");
+    } else if (state.step === 3) {
+      submitBooking();
+    }
+  });
+
+  $("f-ack").addEventListener("change", function () {
+    if ($("f-ack").checked) {
+      $("ack-wrap").classList.remove("invalid");
+      $("e-ack").classList.remove("show");
+    }
+    updateCta();
+  });
+  ["f-name", "f-phone", "f-email"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      $(id).classList.remove("invalid");
+      var err = $("e-" + id.slice(2));
+      if (err) err.classList.remove("show");
+    });
+  });
+  $("details-form").addEventListener("submit", function (e) { e.preventDefault(); });
+
+  $("btn-ics").addEventListener("click", downloadIcs);
+  $("btn-again").addEventListener("click", function () {
+    state.service = null; state.date = null; state.time = null;
+    state.taken = {}; state.lastBooking = null;
+    $("f-name").value = ""; $("f-phone").value = "";
+    $("f-email").value = ""; $("f-notes").value = "";
+    $("f-ack").checked = false;
+    renderServices(); renderDates(); renderTimes();
+    showStep(1, "back");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
