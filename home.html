@@ -129,8 +129,12 @@ tick();setInterval(tick,20000);
  function start(){if(!running&&!reduced&&!document.hidden){running=true;loop();}}
  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;}
  addEventListener('resize',resize);
- addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;},{passive:true});
- addEventListener('pointerdown',e=>{mouse.x=e.clientX;mouse.y=e.clientY;},{passive:true});
+ const setM=(x,y)=>{mouse.x=x;mouse.y=y;};
+ addEventListener('pointermove',e=>setM(e.clientX,e.clientY),{passive:true});
+ addEventListener('pointerdown',e=>setM(e.clientX,e.clientY),{passive:true});
+ addEventListener('touchstart',e=>{const t=e.touches[0];if(t)setM(t.clientX,t.clientY);},{passive:true});
+ addEventListener('touchmove',e=>{const t=e.touches[0];if(t)setM(t.clientX,t.clientY);},{passive:true});
+ addEventListener('touchend',()=>setTimeout(()=>{mouse.x=-9999;mouse.y=-9999;},600),{passive:true});
  addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
  resize();
