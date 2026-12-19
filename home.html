@@ -47,8 +47,9 @@ const SITES=[
  {name:"Movie Premiere",tag:"Premiere Night",desc:"Premiere details, cast, countdown and tickets for the big night.",href:"movie-premiere.html"},
  {name:"Links Bio",tag:"Connect",desc:"All the social links in one widescreen page.",href:"links-bio.html"},
  {name:"Website Showcase",tag:"Portfolio",desc:"A visual showcase of websites, each one linkable.",href:"website-showcase.html"},
- {name:"Teo Lab",tag:"Playground",desc:"Dashboard, tasks, notes, games and tools — the original lab.",href:"index.html"}
-];
+ {name:"Teo Lab",tag:"Playground",desc:"Dashboard, tasks, notes, games and tools — the original lab.",href:"index.html"},
+ 
+{name:"Signal Six Live",tag:"Live Streaming",desc:"Six-camera live streaming for events — one broadcast, switched live.",href:"signal-six.html"}, ];
 const grid=document.getElementById('grid'),empty=document.getElementById('empty');
 function render(list){
  grid.innerHTML=list.map(s=>`<article class="card"><div class="tag">${s.tag}</div><h2>${s.name}</h2><p>${s.desc}</p>
@@ -121,7 +122,7 @@ tick();setInterval(tick,20000);
    ctx.clearRect(0,0,W,H);
    const LINK=130;
    for(let i=0;i<pts.length;i++){
-     const a=pts[i];
+     const a=pts[i{name:"Signal Six Live",tag:"Live Streaming",desc:"Six-camera live streaming for events — one broadcast, switched live.",href:"signal-six.html"}, ];
      for(let j=i+1;j<pts.length;j++){
        const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
        if(d2<LINK*LINK){
@@ -146,8 +147,8 @@ tick();setInterval(tick,20000);
  const setM=(x,y)=>{mouse.x=x;mouse.y=y;};
  addEventListener('pointermove',e=>setM(e.clientX,e.clientY),{passive:true});
  addEventListener('pointerdown',e=>setM(e.clientX,e.clientY),{passive:true});
- addEventListener('touchstart',e=>{const t=e.touches[0];if(t)setM(t.clientX,t.clientY);},{passive:true});
- addEventListener('touchmove',e=>{const t=e.touches[0];if(t)setM(t.clientX,t.clientY);},{passive:true});
+ addEventListener('touchstart',e=>{const t=e.touches[0{name:"Signal Six Live",tag:"Live Streaming",desc:"Six-camera live streaming for events — one broadcast, switched live.",href:"signal-six.html"}, ];if(t)setM(t.clientX,t.clientY);},{passive:true});
+ addEventListener('touchmove',e=>{const t=e.touches[0{name:"Signal Six Live",tag:"Live Streaming",desc:"Six-camera live streaming for events — one broadcast, switched live.",href:"signal-six.html"}, ];if(t)setM(t.clientX,t.clientY);},{passive:true});
  addEventListener('touchend',()=>setTimeout(()=>{mouse.x=-9999;mouse.y=-9999;},600),{passive:true});
  addEventListener('touchcancel',()=>{mouse.x=-9999;mouse.y=-9999;},{passive:true});
  addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;});
